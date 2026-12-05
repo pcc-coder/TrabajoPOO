@@ -2,7 +2,7 @@ from Conexion import Conectar
 import csv
 from datetime import datetime
 from pathlib import Path
-from fpdf import FPDF
+from fpdf import FPDF, XPos, YPos
 
 class EmpleadoDAO:
     
@@ -462,7 +462,8 @@ class AdministradorDAO:
             empleado = cursor.fetchone()
 
             if empleado is None:
-                return print(f"No se encontró el empleado con ID {id_empleado}")
+                print(f"No se encontró el empleado con ID {id_empleado}")
+                return {}
 
             sql_proyectos = """SELECT p.id_proyecto, p.nombre_proyecto, p.descripcion_proyecto, p.fecha_inicio
                             FROM proyectos p
@@ -475,7 +476,8 @@ class AdministradorDAO:
 
             proyectos = cursor.fetchall()
             if proyectos is None:
-                return print(f"No se encontraron proyectos asignados al empleado con ID {id_empleado}")
+                print(f"No se encontraron proyectos asignados al empleado con ID {id_empleado}")
+                return {}
 
             sql_registros = """ SELECT id_proyecto, fecha, horas_trabajadas
                                 FROM registro_tiempo
@@ -491,7 +493,8 @@ class AdministradorDAO:
             conx.close()
 
             if registros is None:
-                return print(f"No se encontraron registros para el empleado con ID {id_empleado}")
+                print(f"No se encontraron registros para el empleado con ID {id_empleado}")
+                return {}
 
             registro_informe = {
                 'empleado' : empleado,
@@ -525,12 +528,12 @@ class AdministradorDAO:
             pdf.add_page()
             pdf.set_font("Times", size=12)
 
-            pdf.cell(200, 10, txt=f"Informe del Empleado: {empleado[1]}", ln=True, align='C')
-            pdf.cell(200, 10, txt=f"Correo: {empleado[2]}", ln=True, align='C')
-            pdf.cell(200, 10, txt=f"Departamento: {empleado[4]} (Gerente: {empleado[5]})", ln=True, align='C')
+            pdf.cell(200, 10, text=f"Informe del Empleado: {empleado[1]}", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align='C')
+            pdf.cell(200, 10, text=f"Correo: {empleado[2]}", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align='C')
+            pdf.cell(200, 10, text=f"Departamento: {empleado[4]} (Gerente: {empleado[5]})", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align='C')
             pdf.ln(10)
 
-            pdf.cell(200, 10, txt="Proyectos y Registros de Tiempo:", ln=True)
+            pdf.cell(200, 10, text="Proyectos y Registros de Tiempo:", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
             registros_por_proyecto = {}
             for registro in registros:
