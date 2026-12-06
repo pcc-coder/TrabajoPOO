@@ -1,4 +1,5 @@
 from Conexion import Conectar
+from ClasesDTO import EmpleadoDTO, UsuarioDTO, ProyectoDTO, DepartamentoDTO, ProyectoAsignadoDTO, Registro_tiempoDTO, AdministradorDTO
 import csv
 from datetime import datetime
 from pathlib import Path
@@ -13,7 +14,7 @@ class EmpleadoDAO:
             cursor = conx.cursor()
             
             try:
-                cursor.execute(sql, (empleado.primer_nombre, empleado.segundo_nombre, empleado.primer_apellido, empleado.segundo_apellido, empleado.correo, empleado.edad))
+                cursor.execute(sql, (empleado.nombre, empleado.direccion, empleado.numero_telefono, empleado.fecha_inicio, empleado.correo_electronico, empleado.salario, empleado.id_departamento))
             except Exception as e:
                 print(e)
             conx.commit()
@@ -74,7 +75,7 @@ class EmpleadoDAO:
         except Exception as e:
             print(e)
 
-    def listar_empleados(self):
+    def listar_empleados(self) -> list:
         try:
             sql = "SELECT * FROM empleados"
             conx = Conectar()
@@ -89,12 +90,11 @@ class EmpleadoDAO:
 
             for per in empleados:
                 try:
-                    empleado = EmpleadoDTO(per[0], per[1], per[2], per[3], per[4], per[5], per[6])
+                    empleado = EmpleadoDTO(per[0], per[1], per[2], per[3], per[4], per[5], per[6], per[7])
                     lista_empleados.append(empleado)
                 except Exception as e:
                     print(e)
 
-            conx.commit()
             conx.close()
 
             return lista_empleados
@@ -173,9 +173,30 @@ class UsuarioDAO:
             print(e)
             return False
 
+    def listar_usuarios(self) -> list:
+        try:
+            sql = "SELECT nombre_usuario FROM usuarios"
+            conx = Conectar()
+            cursor = conx.cursor()
+            try:
+                cursor.execute(sql)
+            except Exception as e:
+                print(e)
+                
+            lista_usuarios = list()
+            lista_usuarios = list(cursor.fetchall())
+
+            conx.close()
+
+            return lista_usuarios
+        
+        except Exception as e:
+            print(e)
+            return list()
+
 class ProyectoDAO:
     
-    def crear_proyecto(self, proyecto) -> bool:
+    def insertar_proyecto(self, proyecto) -> bool:
         try:
             sql = "INSERT INTO proyectos (id_proyecto, nombre_proyecto, descripcion_proyecto, fecha_inicio) VALUES (%s, %s, %s, %s)"
             conx = Conectar()
@@ -220,8 +241,30 @@ class ProyectoDAO:
         except Exception as e:
             print(e)
             return list()
+
+    def obtener_proyecto(self, id_proyecto) -> ProyectoDTO:
+        try:
+            sql = "SELECT * FROM proyectos WHERE id_proyecto = %s"
+            conx = Conectar()
+            cursor = conx.cursor()
+            try:
+                cursor.execute(sql, (id_proyecto,))
+            except Exception as e:
+                print(e)
+                
+            proyecto = cursor.fetchone()
+            conx.close()
+
+            if proyecto is not None:
+                return ProyectoDTO(proyecto[0], proyecto[1], proyecto[2], proyecto[3])
+            else:
+                return None
+        
+        except Exception as e:
+            print(e)
+            return None
     
-    def editar_proyecto(self, proyecto) -> bool:
+    def actualizar_proyecto(self, proyecto) -> bool:
         try:
             sql = "UPDATE proyectos SET nombre_proyecto = COALESCE(%s, nombre_proyecto), descripcion_proyecto = COALESCE(%s, descripcion_proyecto), fecha_inicio = COALESCE(%s, fecha_inicio) WHERE id_proyecto = %s"
             conx = Conectar()
@@ -440,7 +483,7 @@ class AdministradorDAO:
             print(e)
             return list()
         
-    def generar_informe(self, id_empleado) -> dict:
+    def generar_informe(self, id_empleado:int) -> dict:
         # Devuelve un dict con el empleado (incluye su departamento), sus proyectos y sus registros de tiempo
         conx = None
         try:
@@ -453,7 +496,7 @@ class AdministradorDAO:
             sql_empleado = """SELECT e.id_empleado, e.nombre, e.correo, e.id_departamento, d.nombre_departamento, d.gerente
                         FROM empleados e
                         LEFT JOIN departamentos d ON d.id_departamento = e.id_departamento
-                        WHERE e.id_empleado = %s """
+                        WHERE e.id_empleado = %s"""
             try:
                 cursor.execute(sql_empleado, (id_empleado,))
             except Exception as e:
@@ -560,8 +603,7 @@ class AdministradorDAO:
         except Exception as e:
             print(e)
             return None
-
-        
+    
 class DepartamentoDAO:
 
     def crear_departamento(self, departamento) -> bool:
