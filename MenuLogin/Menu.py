@@ -1,7 +1,7 @@
 import datetime
-from MenúLogin.GestionAdmin import gestion_admin
+from MenuLogin.GestionAdmin import gestion_admin
 from ClasesDAO import EmpleadoDAO, ProyectoDAO, UsuarioDAO, AdministradorDAO, DepartamentoDAO, ProyectoAsignadoDAO, RegistroTiempoDAO
-from MenúLogin.Login import inicio_sesion
+from MenuLogin.Login import inicio_sesion
 
 
 def login_sistema():
@@ -12,6 +12,8 @@ def login_sistema():
 
     elif usuario["tipo_usuario"] != "Administrador":
         menu_usuario()
+        return
     
     elif usuario["tipo_usuario"] == "Administrador":
         gestion_admin()
+        return

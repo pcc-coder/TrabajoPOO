@@ -98,7 +98,7 @@ class UsuarioDTO(EmpleadoDTO):
         self.Contrasena_user = contrasena_user
         self.Tipo_usuario = tipo_usuario
 
-class Registro_tiempoDTO:
+class Registro_TiempoDTO:
     _fecha : int   
     _horas_trabajadas : float
     _descripcion : str
