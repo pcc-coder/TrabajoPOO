@@ -316,7 +316,7 @@ class ProyectoDTO:
     _descripcion : str
     _fecha_inicio_proyecto : date
 
-    def __init__(self, id_proyecto : int, nombre_proyecto : str, descripcion : str, fecha_inicio_pr : date):
+    def __init__(self, id_proyecto : int, nombre_proyecto : str, descripcion : str, fecha_inicio_pr : str | date):
 
         self.Id_Proyecto = id_proyecto
         self.Nombre_Proyecto = nombre_proyecto
@@ -358,5 +358,5 @@ class ProyectoDTO:
         return self._fecha_inicio_proyecto
 
     @Fecha_Inicio_Proyecto.setter
-    def Fecha_Inicio_Proyecto(self, valor: date) -> None:
+    def Fecha_Inicio_Proyecto(self, valor: str | date) -> None:
         self._fecha_inicio_proyecto = _convertir_fecha(valor)

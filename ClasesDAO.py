@@ -46,7 +46,7 @@ class EmpleadoDAO:
             print(e)
             return {}
         
-    def actualizar_empleado(self, empleado) -> None:
+    def actualizar_empleado(self, empleado) -> bool:
         try:
             sql = "UPDATE empleados SET nombre = COALESCE(%s, nombre), direccion = COALESCE(%s, direccion), numero_telefono = COALESCE(%s, numero_telefono), fecha_inicio = COALESCE(%s, fecha_inicio), correo = COALESCE(%s, correo), salario = COALESCE(%s, salario), id_departamento = COALESCE(%s, id_departamento) WHERE id_empleado = %s"
             conx = Conectar()
@@ -58,25 +58,29 @@ class EmpleadoDAO:
                 print(e)
             conx.commit()
             conx.close()
-            
+            return True
+
         except Exception as e:
             print(e)
-            
-    def eliminar_empleado(self, id_empleado:int):
+            return False
+
+    def eliminar_empleado(self, id_empleado:int) -> bool:
         try:
             sql = "DELETE FROM empleados WHERE id_empleado = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            
+
             try:
                 cursor.execute(sql, (id_empleado,))
             except Exception as e:
                 print(e)
             conx.commit()
             conx.close()
-            
+            return True
+
         except Exception as e:
             print(e)
+            return False
 
     def listar_empleados(self) -> list:
         try:
@@ -126,13 +130,13 @@ class UsuarioDAO:
             print(e)
             return False
 
-    def cambiar_contrasena(self, usuario) -> bool:
+    def cambiar_contrasena(self, nombre_usuario, nueva_contrasena) -> bool:
         try:
             sql = "UPDATE usuarios SET contrasena_usuario = %s WHERE nombre_usuario = %s"
             conx = Conectar()
             cursor = conx.cursor()
             try:
-                cursor.execute(sql, (usuario.Contrasena_user, usuario.Nombre_user))
+                cursor.execute(sql, (nueva_contrasena, nombre_usuario))
             except Exception as e:
                 print(e)
             conx.commit()
@@ -143,13 +147,13 @@ class UsuarioDAO:
             print(e)
             return False
 
-    def actualizar_tipo_usuario(self, usuario) -> bool:
+    def actualizar_tipo_usuario(self, nombre_usuario, tipo_usuario) -> bool:
         try:
             sql = "UPDATE usuarios SET tipo_usuario = %s WHERE nombre_usuario = %s"
             conx = Conectar()
             cursor = conx.cursor()
             try:
-                cursor.execute(sql, (usuario.Tipo_usuario, usuario.Nombre_user))
+                cursor.execute(sql, (tipo_usuario, nombre_usuario))
             except Exception as e:
                 print(e)
             conx.commit()
@@ -419,6 +423,22 @@ class RegistroTiempoDAO:
             print(e)
             return list()
         
+    def listar_registros_por_fecha(self, fecha) -> list:
+        try:
+            sql = "SELECT id_empleado, id_proyecto, fecha, horas_trabajadas FROM registro_tiempo WHERE fecha = %s"
+            conx = Conectar()
+            cursor = conx.cursor()
+            try:
+                cursor.execute(sql, (fecha,))
+            except Exception as e:
+                print(e)
+            registros = cursor.fetchall()
+            conx.close()
+            return registros
+        except Exception as e:
+            print(e)
+            return list()
+
     def ver_registros(self) -> list:
         try:
             sql = "SELECT * FROM registro_tiempo"
