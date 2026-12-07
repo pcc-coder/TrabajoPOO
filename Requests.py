@@ -3,8 +3,6 @@ import csv
 import json
 import os
 from datetime import datetime
-
-#https://juanbrujo.github.io/listado-apis-publicas-en-chile/
      
 def get_datos_clima():
     
@@ -27,8 +25,8 @@ def get_datos_clima():
     try:
         url = "https://climatologia.meteochile.gob.cl/application/servicios/getEmaResumenDiario?usuario=correo@correo.cl&token=apiKey_personal"
         
-        url = url.replace("correo@correo.cl", os.environ.get("usuario_api"))
-        url = url.replace("apiKey_personal", os.environ.get("token_api"))
+        url = url.replace("correo@correo.cl", str(os.environ.get("usuario_api")))
+        url = url.replace("apiKey_personal", str(os.environ.get("token_api")))
         
         respuesta = requests.get(url, timeout=10)
         respuesta.raise_for_status()

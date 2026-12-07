@@ -1,123 +1,227 @@
 from ClasesDAO import EmpleadoDAO, ProyectoDAO
-from MenúLogin.Login import inicio_sesion
-from ClasesDTO import UsuarioDTO, AdministradorDTO
+from MenuLogin.Login import inicio_sesion
+from datetime import datetime
+from ClasesDTO import EmpleadoDTO, UsuarioDTO, AdministradorDTO, ProyectoDTO
 
 def gestion_admin():
-            i = 1
-            while i>0:
-                if i == 1:
-                    print("""Seleccione una opción:
-                            1. Gestionar Empleados
-                            2. Gestionar Proyectos
-                            3. Gestionar Usuarios
-                            4. Gestionar Administradores
-                            5. Gestionar Departamentos
-                            6. Gestionar Proyectos Asignados
-                            7. Gestionar Registros de Tiempo
-                            8. Generar Informes
-                            9. Salir""")
+    print("""Seleccione una opción:
+            1. Gestionar Empleados
+            2. Gestionar Proyectos
+            3. Gestionar Usuarios
+            4. Gestionar Administradores
+            5. Gestionar Departamentos
+            6. Gestionar Registros de Tiempo
+            7. Generar Informes
+            8. Salir""")
 
-                    opcion = input("Ingrese el número de la opción deseada: ")
+    opcion = input("Ingrese el número de la opción deseada: ")
 
-                    if opcion == "1":
+    if opcion == "1":
 
-                        print("""Gestión de Empleados
-                            Seleccione una opción:
-                            1. Ver lista de empleados
-                            2. Agregar empleado
-                            3. Actualizar información de un empleado
-                            4. Eliminar empleado
-                            5. Salir""")
-                        
-                        opcion_emp = input("Ingrese el número de la opción deseada: ")
-                        
-                        if opcion_emp == "1":
-                            print(EmpleadoDAO.listar_empleados())
+        print("""Gestión de Empleados
+            Seleccione una opción:
+            1. Ver lista de empleados
+            2. Agregar empleado
+            3. Actualizar información de un empleado
+            4. Eliminar empleado
+            5. Salir""")
+        
+        opcion_emp = input("Ingrese el número de la opción deseada: ")
+        empleado_dao = EmpleadoDAO()
+        
+        if opcion_emp == "1":
 
-                        elif opcion_emp == "2":
+            print(empleado_dao.listar_empleados())
 
-                            empleado = []
-                            empleado.append(input("Ingrese el nombre del empleado: "))
-                            empleado.append(input("Ingrese la dirección del empleado: "))
-                            empleado.append(input("Ingrese el número de teléfono del empleado: "))
-                            empleado.append(datetime.datetime.today().strftime("%Y-%m-%d"))
-                            empleado.append(input("Ingrese el correo electrónico del empleado: "))
-                            empleado.append(float(input("Ingrese el salario del empleado: ")))
-                            empleado.append(input("Ingrese el departamento del empleado: "))
+            respuesta = input("¿Quiere realizar otra acción? (s/n)")
 
-                            if EmpleadoDAO.insertar_empleado(empleado):
-                                print("Empleado agregado exitosamente.")
-                            else:
-                                print("Error al agregar el empleado. Por favor, intente nuevamente.")
+            if respuesta.lower() == "s":
+                gestion_admin()
+            else:
+                print("Saliendo de la gestión de empleados.")
+                return
 
-                        elif opcion_emp == "3":
-                            empleado_id = int(input("Ingrese el ID del empleado a actualizar: "))
-                            empleado = EmpleadoDAO.obtener_empleados(empleado_id)
-                            if empleado:
-                                if EmpleadoDAO.actualizar_empleado(empleado):
-                                    print("Empleado actualizado exitosamente.")
-                                else:
-                                    print("Error al actualizar el empleado. Por favor, intente nuevamente.")
-                            else:
-                                print("Empleado no encontrado.")
+        elif opcion_emp == "2":
 
-                        elif opcion_emp == "4":
-                            empleado_id = int(input("Ingrese el ID del empleado a eliminar: "))
-                            if EmpleadoDAO.eliminar_empleado(empleado_id):
-                                print("Empleado eliminado exitosamente.")
-                            else:
-                                print("Error al eliminar el empleado. Por favor, intente nuevamente.")
+            empleado = []
+            empleado.append(input("Ingrese el nombre del empleado: "))
+            empleado.append(input("Ingrese la dirección del empleado: "))
+            empleado.append(input("Ingrese el número de teléfono del empleado: "))
+            empleado.append(datetime.today().strftime("%Y-%m-%d"))
+            empleado.append(input("Ingrese el correo electrónico del empleado: "))
+            empleado.append(float(input("Ingrese el salario del empleado: ")))
+            empleado.append(input("Ingrese el departamento del empleado: "))
 
-                        elif opcion_emp == "5":
-                            print("Saliendo de la gestión de empleados.")
-                            i=0
+            if empleado_dao.insertar_empleado(empleado):
+                print("Empleado agregado exitosamente.")
+                respuesta = input("¿Quiere realizar otra acción? (s/n)")
+                if respuesta.lower() == "s":
+                    gestion_admin()
+                else:
+                    print("Saliendo de la gestión de empleados.")
+                    return
+            else:
+                print("Error al agregar el empleado. Por favor, intente nuevamente.")
+                gestion_admin()
 
-                        else:
-                            print("Opción inválida. Por favor, seleccione una opción válida.")
+        elif opcion_emp == "3":
 
-                    elif opcion == "2":
+            empleado_id = int(input("Ingrese el ID del empleado a actualizar: "))
+            empleado = empleado_dao.obtener_empleados(empleado_id)
 
-                        print("""Seleccione una opción:
-                            1. Ver lista de proyectos
-                            2. Agregar proyecto
-                            3. Editar proyecto
-                            4. Eliminar proyecto
-                            5. Salir""")                
-                        
-                        opcion_proy = input("Ingrese el número de la opción deseada: ")
-                        
-                        if opcion_proy == "1":
-                            print(ProyectoDAO.listar_proyectos())
+            if empleado:
 
-                        elif opcion_proy == "2":
+                nombre = input(f"Ingrese el nuevo nombre del empleado: ")
+                direccion = input(f"Ingrese la nueva dirección del empleado: ")
+                telefono = input(f"Ingrese el nuevo número de teléfono del empleado: ")
+                correo = input(f"Ingrese el nuevo correo electrónico del empleado: ")
+                salario = int(input(f"Ingrese el nuevo salario del empleado: "))
+                fecha_inicio = input(f"Ingrese la nueva fecha de inicio del empleado (YYYY-MM-DD): ")
+                departamento = int(input(f"Ingrese el nuevo departamento del empleado: "))
 
-                            proyecto = []
-                            proyecto.append(input("Ingrese el nombre del proyecto: "))
-                            proyecto.append(input("Ingrese la descripción del proyecto: "))
-                            proyecto.append(input("Ingrese la fecha de inicio del proyecto (YYYY-MM-DD): "))
+                if nombre == "":
+                    nombre = empleado[nombre]
+                if direccion == "":
+                    direccion = empleado[direccion]
+                if telefono == "":
+                    telefono = empleado[telefono]
+                if correo == "":
+                    correo = empleado[correo]
+                if salario == "":
+                    salario = empleado[salario]
+                if fecha_inicio == "":
+                    fecha_inicio = empleado[fecha_inicio]
+                if departamento is None:
+                    departamento = empleado[departamento]
 
-                            if ProyectoDAO.insertar_proyecto(proyecto):
-                                print("Proyecto agregado exitosamente.")
-                            else:
-                                print("Ocurrió un error al agregar el proyecto. Por favor, intente nuevamente.")
+                empleado = EmpleadoDTO(empleado_id, nombre, direccion, telefono, correo, fecha_inicio, salario, departamento)
 
-                        elif opcion_proy == "3":
-                            proyecto_id = int(input("Ingrese el ID del proyecto a editar: "))
-                            proyecto = ProyectoDAO.obtener_proyecto(proyecto_id)
-                            if proyecto:
-                                if ProyectoDAO.actualizar_proyecto(proyecto):
-                                    print("Proyecto actualizado exitosamente.")
-                                else:
-                                    print("Ocurrió un error al actualizar el proyecto. Por favor, intente nuevamente.")
-                            else:
-                                print("Proyecto no encontrado.")
+                if empleado_dao.actualizar_empleado(empleado):
 
-                        elif opcion_proy == "4":
-                            proyecto_id = int(input("Ingrese el ID del proyecto a eliminar: "))
-                            if ProyectoDAO.eliminar_proyecto(proyecto_id):
-                                print("Proyecto eliminado exitosamente.")
-                            else:
-                                print("Ocurrió un error al eliminar el proyecto. Por favor, intente nuevamente.")
+                    print("Empleado actualizado exitosamente.")
 
-                    elif opcion == "3":
-                    
+                    respuesta = input("¿Quiere realizar otra acción? (s/n)")
+
+                    if respuesta.lower() == "s":
+                        gestion_admin()
+                    else:
+                        print("Saliendo de la gestión de empleados.")
+                        return
+                else:
+                    print("Error al actualizar el empleado. Por favor, intente nuevamente.")
+                    gestion_admin()
+            else:
+                print("Empleado no encontrado.")
+                respuesta = input("¿Quiere realizar otra acción? (s/n)")
+                if respuesta.lower() == "s":
+                    gestion_admin()
+                else:
+                    print("Saliendo de la gestión de empleados.")
+                    return
+                
+        elif opcion_emp == "4":
+
+            empleado_id = int(input("Ingrese el ID del empleado a eliminar: "))
+            
+            if empleado_dao.eliminar_empleado(empleado_id):
+                print("Empleado eliminado exitosamente.")
+                respuesta = input("¿Quiere realizar otra acción? (s/n)")
+                if respuesta.lower() == "s":
+                    gestion_admin()
+                else:
+                    print("Saliendo de la gestión de empleados.")
+                    return
+            else:
+                print("Error al eliminar el empleado.")
+                respuesta = input("¿Quiere realizar otra acción? (s/n)")
+                if respuesta.lower() == "s":
+                    gestion_admin()
+                else:
+                    print("Saliendo de la gestión de empleados.")
+                    return
+
+        elif opcion_emp == "5":
+            print("Saliendo de la gestión de empleados.")
+            return
+
+        else:
+            print("Opción inválida. Por favor, seleccione una opción válida.")
+            gestion_admin()
+
+    elif opcion == "2":
+
+        print("""Seleccione una opción:
+            1. Ver lista de proyectos
+            2. Agregar proyecto
+            3. Editar proyecto
+            4. Eliminar proyecto
+            5. Asignar proyecto a empleado
+            6. Ver proyectos asignados a un empleado
+            7. Ver empleados asignados a un proyecto
+            8. Desasignar a un empleado de un proyecto
+            9. Volver al menú principal""")                
+        
+        opcion_proy = input("Ingrese el número de la opción deseada: ")
+        proyecto_dao = ProyectoDAO()
+        
+        if opcion_proy == "1":
+
+            print(proyecto_dao.listar_proyectos())
+            
+            respuesta = input("¿Quiere realizar otra acción? (s/n)")
+            if respuesta.lower() == "s":
+                gestion_admin()
+            else:
+                print("Saliendo de la gestión de proyectos.")
+                return
+
+        elif opcion_proy == "2":
+
+            proyecto = []
+            proyecto.append(input("Ingrese el nombre del proyecto: "))
+            proyecto.append(input("Ingrese la descripción del proyecto: "))
+            proyecto.append(input("Ingrese la fecha de inicio del proyecto (YYYY-MM-DD): "))
+
+            if proyecto_dao.insertar_proyecto(proyecto):
+                print("Proyecto agregado exitosamente.")
+                respuesta = input("¿Quiere realizar otra acción? (s/n)")
+                if respuesta.lower() == "s":
+                    gestion_admin()
+                else:
+                    print("Saliendo de la gestión de proyectos.")
+                    return
+            else:
+                print("Ocurrió un error al agregar el proyecto. Por favor, intente nuevamente.")
+                gestion_admin()
+
+        elif opcion_proy == "3":
+
+            proyecto_id = int(input("Ingrese el ID del proyecto a editar: "))
+            proyecto = proyecto_dao.obtener_proyecto(proyecto_id)
+
+            if proyecto:
+                
+                if proyecto_dao.actualizar_proyecto(proyecto):
+                    print("Proyecto actualizado exitosamente.")
+                else:
+                    print("Ocurrió un error al actualizar el proyecto. Por favor, intente nuevamente.")
+                    gestion_admin()
+            
+            else:
+                print("Proyecto no encontrado.")
+                gestion_admin()
+
+        elif opcion_proy == "4":
+            proyecto_id = int(input("Ingrese el ID del proyecto a eliminar: "))
+            if proyecto_dao.eliminar_proyecto(proyecto_id):
+                print("Proyecto eliminado exitosamente.")
+            else:
+                print("Ocurrió un error al eliminar el proyecto. Por favor, intente nuevamente.")
+                gestion_admin()
+
+        elif opcion_proy == "5":
+            print("Saliendo de la gestión de proyectos.")
+            return
+
+    elif opcion == "3":
+    

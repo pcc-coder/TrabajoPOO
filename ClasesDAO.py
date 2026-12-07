@@ -25,25 +25,28 @@ class EmpleadoDAO:
             print(e)
             return False
 
-    def obtener_empleados(self, id_empleado):
+    def obtener_empleados(self, id_empleado) -> dict:
         try:
             sql = "SELECT * FROM empleados WHERE id = %s"
             conx = Conectar()
-            cursor = conx.cursor()
+            cursor = conx.cursor(dictionary=True)
             try:
                 cursor.execute(sql, (id_empleado,))
             except Exception as e:
                 print(e)
-                
+
+            empleado = {}
             empleado = cursor.fetchone()
             conx.close()
-            return empleado
+            
+            if isinstance(empleado, dict):
+                return empleado
         
         except Exception as e:
             print(e)
-            return None
+            return {}
         
-    def actualizar_empleado(self, empleado):
+    def actualizar_empleado(self, empleado) -> None:
         try:
             sql = "UPDATE empleados SET nombre = COALESCE(%s, nombre), direccion = COALESCE(%s, direccion), numero_telefono = COALESCE(%s, numero_telefono), fecha_inicio = COALESCE(%s, fecha_inicio), correo = COALESCE(%s, correo), salario = COALESCE(%s, salario), id_departamento = COALESCE(%s, id_departamento) WHERE id = %s"
             conx = Conectar()
