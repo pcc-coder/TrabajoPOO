@@ -29,7 +29,7 @@ class EmpleadoDTO:
     
     @Id_Empleado.setter 
     def Id_Empleado(self, id_empleado: int) -> None:
-        if id_empleado < 0 :
+        if id_empleado <= 0 :
             raise Exception('El id debe ser mayor a 0')
         else:
             self._id_empleado = id_empleado
@@ -93,6 +93,33 @@ class EmpleadoDTO:
             raise Exception('El salario debe ser mayor a 0')
         else:
             self._salario = salario  
+
+    @property 
+    def Id_Departamento(self) -> int:
+        return self._id_departamento
+
+    @Id_Departamento.setter 
+    def Id_Departamento(self, id_departamento: int) -> None:
+        if id_departamento <= 0 :
+            raise Exception('El id departamento debe ser mayor a 0')
+        else:
+            self._id_departamento = id_departamento
+
+    @property
+    def Numero_Telefono(self) -> str:
+        return self._numero_telefono
+
+    @Numero_Telefono.setter
+    def Numero_Telefono(self, numero_telefono: str) -> None:
+        if not isinstance(numero_telefono, str):
+            raise TypeError("Ingrese el número en formato +56 9 1234 5678 o +56912345678")
+
+        patron = r'^\+56\s?9\s?\d{4}\s?\d{4}$|^\+569\d{8}$'
+
+        if not re.match(patron, numero_telefono):
+            raise ValueError("Número de teléfono inválido")
+
+        self._numero_telefono = numero_telefono
 
 class UsuarioDTO(EmpleadoDTO):
     _nombre_user : str
