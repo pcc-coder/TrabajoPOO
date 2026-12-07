@@ -389,7 +389,7 @@ def gestion_admin():
             usuarios = usuario_dao.listar_usuarios()
 
             if usuarios:
-                # Los nombres se guardan hasheados (Login.py compara hashes)
+                # Solo la contraseña se guarda hasheada; el nombre de usuario va tal cual
                 for (nombre_usuario,) in usuarios:
                     print(f"  {nombre_usuario}")
             else:
@@ -418,7 +418,7 @@ def gestion_admin():
             try:
                 usuario = UsuarioDTO(id_empleado, empleado["nombre"], empleado["direccion"], empleado["numero_telefono"],
                                      empleado["correo"], empleado["fecha_inicio"], empleado["salario"], empleado["id_departamento"],
-                                     hashear(nombre_user), hashear(contrasena_user), tipo_usuario)
+                                     nombre_user, hashear(contrasena_user), tipo_usuario)
             except Exception as e:
                 print(e)
                 otra_accion("usuarios")
@@ -435,7 +435,7 @@ def gestion_admin():
             nombre_user = input("Ingrese el nombre de usuario: ")
             nueva_contrasena = input("Ingrese la nueva contraseña: ")
 
-            if usuario_dao.cambiar_contrasena(hashear(nombre_user), hashear(nueva_contrasena)):
+            if usuario_dao.cambiar_contrasena(nombre_user, hashear(nueva_contrasena)):
                 print("Contraseña actualizada exitosamente.")
             else:
                 print("Ocurrió un error al cambiar la contraseña.")
@@ -448,7 +448,7 @@ def gestion_admin():
 
             if tipo_usuario.upper() not in ["ADMINISTRADOR", "EMPLEADO"]:
                 print("El tipo de usuario no es valido.")
-            elif usuario_dao.actualizar_tipo_usuario(hashear(nombre_user), tipo_usuario.capitalize()):
+            elif usuario_dao.actualizar_tipo_usuario(nombre_user, tipo_usuario.capitalize()):
                 print("Tipo de usuario actualizado exitosamente.")
             else:
                 print("Ocurrió un error al cambiar el tipo de usuario.")
@@ -458,7 +458,7 @@ def gestion_admin():
 
             nombre_user = input("Ingrese el nombre de usuario a eliminar: ")
 
-            if usuario_dao.eliminar_usuario(hashear(nombre_user)):
+            if usuario_dao.eliminar_usuario(nombre_user):
                 print("Usuario eliminado exitosamente.")
             else:
                 print("Ocurrió un error al eliminar el usuario.")

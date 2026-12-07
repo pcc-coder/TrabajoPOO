@@ -145,6 +145,28 @@ class UsuarioDTO(EmpleadoDTO):
         self.Tipo_usuario = tipo_usuario
 
     @property
+    def Nombre_user(self) -> str:
+        return self._nombre_user
+
+    @Nombre_user.setter
+    def Nombre_user(self, nombre_user: str) -> None:
+        if len(nombre_user) < 5 :
+            raise Exception('El nombre de usuario debe tener al menos 5 caracteres')
+        else:
+            self._nombre_user = nombre_user
+
+    @property
+    def Contrasena_user(self) -> str:
+        return self._contrasena_user
+
+    @Contrasena_user.setter
+    def Contrasena_user(self, contrasena_user: str) -> None:
+        if len(contrasena_user) < 8 :
+            raise Exception('La contraseña debe tener al menos 8 caracteres')
+        else:
+            self._contrasena_user = contrasena_user
+
+    @property
     def Tipo_usuario(self) -> str:
         return self._tipo_usuario
 
@@ -153,7 +175,6 @@ class UsuarioDTO(EmpleadoDTO):
         if tipo_usuario.upper() not in ["ADMINISTRADOR", "EMPLEADO"]:
             raise Exception('El tipo de usuario no es valido')
         else:
-            # Se guarda como 'Administrador' / 'Empleado' (Menu.py compara con 'Administrador')
             self._tipo_usuario = tipo_usuario.capitalize()
 
 class Registro_tiempoDTO:

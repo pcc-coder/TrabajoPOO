@@ -21,7 +21,7 @@ def inicio_sesion() -> dict:
         dato_hash = sha256(string=dato, usedforsecurity=True).hexdigest()
         return dato_hash
 
-    nom_user = hasheador(input_nom_user)
+    nom_user = input_nom_user
     pass_user = hasheador(input_pass_user)
 
     sql = "SELECT nombre_user, contrasena_user, tipo_usuario FROM Usuario WHERE nombre_user = %s"
