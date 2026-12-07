@@ -43,14 +43,14 @@ def gestion_admin():
 
         elif opcion_emp == "2":
 
-            empleado = []
-            empleado.append(input("Ingrese el nombre del empleado: "))
-            empleado.append(input("Ingrese la dirección del empleado: "))
-            empleado.append(input("Ingrese el número de teléfono del empleado: "))
-            empleado.append(datetime.today().strftime("%Y-%m-%d"))
-            empleado.append(input("Ingrese el correo electrónico del empleado: "))
-            empleado.append(float(input("Ingrese el salario del empleado: ")))
-            empleado.append(input("Ingrese el departamento del empleado: "))
+            empleado = EmpleadoDTO
+            empleado.Nombre = input("Ingrese el nombre del empleado: ")
+            empleado.Direccion = input("Ingrese la dirección del empleado: ")
+            empleado.Numero_Telefono = input("Ingrese el número de teléfono del empleado: ")
+            empleado.Fecha_Inicio = datetime.today().strftime("%Y-%m-%d")
+            empleado.Correo_Electronico = input("Ingrese el correo electrónico del empleado: ")
+            empleado.Salario = int(input("Ingrese el salario del empleado: "))
+            empleado.Id_Departamento = int(input("Ingrese el departamento del empleado: "))
 
             if empleado_dao.insertar_empleado(empleado):
                 print("Empleado agregado exitosamente.")
@@ -80,19 +80,19 @@ def gestion_admin():
                 departamento = int(input(f"Ingrese el nuevo departamento del empleado: "))
 
                 if nombre == "":
-                    nombre = empleado[nombre]
+                    nombre = empleado["nombre"]
                 if direccion == "":
-                    direccion = empleado[direccion]
+                    direccion = empleado["direccion"]
                 if telefono == "":
-                    telefono = empleado[telefono]
+                    telefono = empleado["numero_telefono"]
                 if correo == "":
-                    correo = empleado[correo]
-                if salario == "":
-                    salario = empleado[salario]
+                    correo = empleado["correo_electronico"]
                 if fecha_inicio == "":
-                    fecha_inicio = empleado[fecha_inicio]
+                    fecha_inicio = empleado["fecha_inicio"]
+                if salario is None:
+                    salario = empleado["salario"]
                 if departamento is None:
-                    departamento = empleado[departamento]
+                    departamento = empleado["id_departamento"]
 
                 empleado = EmpleadoDTO(empleado_id, nombre, direccion, telefono, correo, fecha_inicio, salario, departamento)
 
@@ -177,10 +177,11 @@ def gestion_admin():
 
         elif opcion_proy == "2":
 
-            proyecto = []
-            proyecto.append(input("Ingrese el nombre del proyecto: "))
-            proyecto.append(input("Ingrese la descripción del proyecto: "))
-            proyecto.append(input("Ingrese la fecha de inicio del proyecto (YYYY-MM-DD): "))
+            proyecto = ProyectoDTO
+            proyecto.Id_Proyecto = int(input("Ingrese el ID del proyecto: "))
+            proyecto.Nombre_Proyecto = input("Ingrese el nombre del proyecto: ")
+            proyecto.Descripcion = input("Ingrese la descripción del proyecto: ")
+            proyecto.Fecha_Inicio_Proyecto = input("Ingrese la fecha de inicio del proyecto (YYYY-MM-DD): ")
 
             if proyecto_dao.insertar_proyecto(proyecto):
                 print("Proyecto agregado exitosamente.")

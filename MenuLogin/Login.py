@@ -24,7 +24,7 @@ def inicio_sesion() -> dict:
     nom_user = hasheador(input_nom_user)
     pass_user = hasheador(input_pass_user)
 
-    sql = "SELECT nombre_usuario, contrasena_user, tipo_usuario FROM Usuario WHERE nombre_usuario = %s"
+    sql = "SELECT nombre_user, contrasena_user, tipo_usuario FROM Usuario WHERE nombre_user = %s"
     try:
         conx = Conectar()
         cursor = conx.cursor(dictionary=True)

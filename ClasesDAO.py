@@ -14,7 +14,7 @@ class EmpleadoDAO:
             cursor = conx.cursor()
             
             try:
-                cursor.execute(sql, (empleado.nombre, empleado.direccion, empleado.numero_telefono, empleado.fecha_inicio, empleado.correo_electronico, empleado.salario, empleado.id_departamento))
+                cursor.execute(sql, (empleado.Id_Empleado, empleado.Nombre, empleado.Direccion, empleado.Numero_Telefono, empleado.Fecha_Inicio, empleado.Correo_Electronico, empleado.Salario, empleado.Id_Departamento))
             except Exception as e:
                 print(e)
             conx.commit()
@@ -27,7 +27,7 @@ class EmpleadoDAO:
 
     def obtener_empleados(self, id_empleado) -> dict:
         try:
-            sql = "SELECT * FROM empleados WHERE id = %s"
+            sql = "SELECT * FROM empleados WHERE id_empleado = %s"
             conx = Conectar()
             cursor = conx.cursor(dictionary=True)
             try:
@@ -38,7 +38,7 @@ class EmpleadoDAO:
             empleado = {}
             empleado = cursor.fetchone()
             conx.close()
-            
+
             if isinstance(empleado, dict):
                 return empleado
         
@@ -48,12 +48,12 @@ class EmpleadoDAO:
         
     def actualizar_empleado(self, empleado) -> None:
         try:
-            sql = "UPDATE empleados SET nombre = COALESCE(%s, nombre), direccion = COALESCE(%s, direccion), numero_telefono = COALESCE(%s, numero_telefono), fecha_inicio = COALESCE(%s, fecha_inicio), correo = COALESCE(%s, correo), salario = COALESCE(%s, salario), id_departamento = COALESCE(%s, id_departamento) WHERE id = %s"
+            sql = "UPDATE empleados SET nombre = COALESCE(%s, nombre), direccion = COALESCE(%s, direccion), numero_telefono = COALESCE(%s, numero_telefono), fecha_inicio = COALESCE(%s, fecha_inicio), correo = COALESCE(%s, correo), salario = COALESCE(%s, salario), id_departamento = COALESCE(%s, id_departamento) WHERE id_empleado = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            
+
             try:
-                cursor.execute(sql,(empleado.primer_nombre, empleado.segundo_nombre, empleado.primer_apellido, empleado.segundo_apellido, empleado.correo, empleado.edad, empleado.id))
+                cursor.execute(sql,(empleado.Nombre, empleado.Direccion, empleado.Numero_Telefono, empleado.Fecha_Inicio, empleado.Correo_Electronico, empleado.Salario, empleado.Id_Departamento, empleado.Id_Empleado))
             except Exception as e:
                 print(e)
             conx.commit()
@@ -64,7 +64,7 @@ class EmpleadoDAO:
             
     def eliminar_empleado(self, id_empleado:int):
         try:
-            sql = "DELETE FROM empleados WHERE id = %s"
+            sql = "DELETE FROM empleados WHERE id_empleado = %s"
             conx = Conectar()
             cursor = conx.cursor()
             
@@ -80,7 +80,8 @@ class EmpleadoDAO:
 
     def listar_empleados(self) -> list:
         try:
-            sql = "SELECT * FROM empleados"
+            # Columnas explícitas, en el mismo orden que el constructor de EmpleadoDTO
+            sql = "SELECT id_empleado, nombre, direccion, numero_telefono, correo, fecha_inicio, salario, id_departamento FROM empleados"
             conx = Conectar()
             cursor = conx.cursor()
             try:
@@ -114,7 +115,7 @@ class UsuarioDAO:
             conx = Conectar()
             cursor = conx.cursor()
             try:
-                cursor.execute(sql, (usuario.id_empleado, usuario.nombre_usuario, usuario.contrasena_usuario, usuario.tipo_usuario))
+                cursor.execute(sql, (usuario.Id_Empleado, usuario.Nombre_user, usuario.Contrasena_user, usuario.Tipo_usuario))
             except Exception as e:
                 print(e)
             conx.commit()
@@ -131,7 +132,7 @@ class UsuarioDAO:
             conx = Conectar()
             cursor = conx.cursor()
             try:
-                cursor.execute(sql, (usuario.contrasena_usuario, usuario.nombre_usuario))
+                cursor.execute(sql, (usuario.Contrasena_user, usuario.Nombre_user))
             except Exception as e:
                 print(e)
             conx.commit()
@@ -148,7 +149,7 @@ class UsuarioDAO:
             conx = Conectar()
             cursor = conx.cursor()
             try:
-                cursor.execute(sql, (usuario.tipo_usuario, usuario.nombre_usuario))
+                cursor.execute(sql, (usuario.Tipo_usuario, usuario.Nombre_user))
             except Exception as e:
                 print(e)
             conx.commit()
@@ -205,7 +206,7 @@ class ProyectoDAO:
             conx = Conectar()
             cursor = conx.cursor()
             try:
-                cursor.execute(sql, (proyecto.id_proyecto, proyecto.nombre_proyecto, proyecto.descripcion_proyecto, proyecto.fecha_inicio))
+                cursor.execute(sql, (proyecto.Id_Proyecto, proyecto.Nombre_Proyecto, proyecto.Descripcion, proyecto.Fecha_Inicio_Proyecto))
             except Exception as e:
                 print(e)
             conx.commit()
@@ -218,7 +219,7 @@ class ProyectoDAO:
 
     def listar_proyectos(self) -> list:
         try:
-            sql = "SELECT * FROM proyectos"
+            sql = "SELECT id_proyecto, nombre_proyecto, descripcion_proyecto, fecha_inicio FROM proyectos"
             conx = Conectar()
             cursor = conx.cursor()
             try:
@@ -247,7 +248,7 @@ class ProyectoDAO:
 
     def obtener_proyecto(self, id_proyecto) -> ProyectoDTO:
         try:
-            sql = "SELECT * FROM proyectos WHERE id_proyecto = %s"
+            sql = "SELECT id_proyecto, nombre_proyecto, descripcion_proyecto, fecha_inicio FROM proyectos WHERE id_proyecto = %s"
             conx = Conectar()
             cursor = conx.cursor()
             try:
@@ -273,7 +274,7 @@ class ProyectoDAO:
             conx = Conectar()
             cursor = conx.cursor()
             try:
-                cursor.execute(sql, (proyecto.nombre_proyecto, proyecto.descripcion_proyecto, proyecto.fecha_inicio, proyecto.id_proyecto))
+                cursor.execute(sql, (proyecto.Nombre_Proyecto, proyecto.Descripcion, proyecto.Fecha_Inicio_Proyecto, proyecto.Id_Proyecto))
             except Exception as e:
                 print(e)
             conx.commit()
@@ -375,7 +376,7 @@ class RegistroTiempoDAO:
             conx = Conectar()
             cursor = conx.cursor()
             try:
-                cursor.execute(sql, (registro.id_empleado, registro.id_proyecto, registro.fecha, registro.horas_trabajadas))
+                cursor.execute(sql, (registro.Id_Empleado, registro.Id_Proyecto, registro.Fecha, registro.Horas_trabajadas))
             except Exception as e:
                 print(e)
             conx.commit()
@@ -615,7 +616,7 @@ class DepartamentoDAO:
             conx = Conectar()
             cursor = conx.cursor()
             try:
-                cursor.execute(sql, (departamento.id_departamento, departamento.nombre_departamento, departamento.gerente))
+                cursor.execute(sql, (departamento.Id_Departamento, departamento.Nombre_Dept, departamento.Gerente_Asociado))
             except Exception as e:
                 print(e)
             conx.commit()
@@ -628,7 +629,7 @@ class DepartamentoDAO:
         
     def listar_departamentos(self) -> list:
         try:
-            sql = "SELECT * FROM departamentos"
+            sql = "SELECT id_departamento, nombre_departamento, gerente FROM departamentos"
             conx = Conectar()
             cursor = conx.cursor()
             try:
@@ -655,7 +656,7 @@ class DepartamentoDAO:
             conx = Conectar()
             cursor = conx.cursor()
             try:
-                cursor.execute(sql, (departamento.nombre_departamento, departamento.gerente, departamento.id_departamento))
+                cursor.execute(sql, (departamento.Nombre_Dept, departamento.Gerente_Asociado, departamento.Id_Departamento))
             except Exception as e:
                 print(e)
             conx.commit()
