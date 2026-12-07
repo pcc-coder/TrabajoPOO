@@ -126,7 +126,7 @@ class UsuarioDAO:
             print(e)
             return False
 
-    def actualizar_contrasena(self, usuario) -> bool:
+    def cambiar_contrasena(self, usuario) -> bool:
         try:
             sql = "UPDATE usuarios SET contrasena_usuario = %s WHERE nombre_usuario = %s"
             conx = Conectar()
@@ -610,7 +610,7 @@ class AdministradorDAO:
     
 class DepartamentoDAO:
 
-    def crear_departamento(self, departamento) -> bool:
+    def agregar_departamento(self, departamento) -> bool:
         try:
             sql = "INSERT INTO departamentos (id_departamento, nombre_departamento, gerente) VALUES (%s, %s, %s)"
             conx = Conectar()

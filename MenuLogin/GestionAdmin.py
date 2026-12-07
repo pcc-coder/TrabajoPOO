@@ -1,4 +1,4 @@
-from ClasesDAO import EmpleadoDAO, ProyectoDAO
+from ClasesDAO import EmpleadoDAO, ProyectoDAO, AdministradorDAO, DepartamentoDAO, ProyectoAsignadoDAO, RegistroTiempoDAO
 from MenuLogin.Login import inicio_sesion
 from datetime import datetime
 from ClasesDTO import EmpleadoDTO, UsuarioDTO, AdministradorDTO, ProyectoDTO
@@ -11,7 +11,7 @@ def gestion_admin():
             4. Gestionar Administradores
             5. Gestionar Departamentos
             6. Gestionar Registros de Tiempo
-            7. Generar Informes
+            7. Generar Informe por empleado
             8. Salir""")
 
     opcion = input("Ingrese el número de la opción deseada: ")
@@ -201,6 +201,19 @@ def gestion_admin():
             proyecto = proyecto_dao.obtener_proyecto(proyecto_id)
 
             if proyecto:
+            
+                nombre_proyecto = input(f"Ingrese el nuevo nombre del proyecto: ")
+                descripcion = input(f"Ingrese la nueva descripción del proyecto: ")
+                fecha_inicio_proyecto = input(f"Ingrese la nueva fecha de inicio del proyecto (YYYY-MM-DD): ")
+
+                if nombre_proyecto == "":
+                    nombre_proyecto = proyecto.Nombre_Proyecto
+                if descripcion == "":
+                    descripcion = proyecto.Descripcion
+                if fecha_inicio_proyecto == "":
+                    fecha_inicio_proyecto = proyecto.Fecha_Inicio_Proyecto
+
+                proyecto = ProyectoDTO(proyecto_id, nombre_proyecto, descripcion, fecha_inicio_proyecto)
                 
                 if proyecto_dao.actualizar_proyecto(proyecto):
                     print("Proyecto actualizado exitosamente.")
@@ -210,7 +223,12 @@ def gestion_admin():
             
             else:
                 print("Proyecto no encontrado.")
-                gestion_admin()
+                respuesta = input("¿Quiere realizar otra acción? (s/n)")
+                if respuesta.lower() == "s":
+                    gestion_admin()
+                else:
+                    print("Saliendo de la gestión de proyectos.")
+                    return
 
         elif opcion_proy == "4":
             proyecto_id = int(input("Ingrese el ID del proyecto a eliminar: "))
@@ -224,5 +242,58 @@ def gestion_admin():
             print("Saliendo de la gestión de proyectos.")
             return
 
+        elif opcion_proy == "6":
+
+        elif opcion_proy == "7":
+
+        elif opcion_proy == "8":
+
+        elif opcion_proy == "9":
+            print("Saliendo de la gestión de proyectos.")
+            return
+
+        else:
+            print("Opción inválida. Por favor, seleccione una opción válida.")
+            gestion_admin()
+
     elif opcion == "3":
-    
+
+        print("""Seleccione una opción:
+            1. Ver lista de usuarios
+            2. Asignar usuario
+            3. Cambiar contraseña de usuario
+            4. Cambiar tipo de usuario
+            5. Eliminar usuario
+            6. Volver al menú principal""")
+
+    elif opcion == "4":
+
+        print("""Seleccione una opción:
+            1. Ver lista de administradores
+            2. Asignar administrador
+            3. Eliminar administrador
+            4. Volver al menú principal""")
+
+    elif opcion == "5":
+
+        print("""Seleccione una opción:
+            1. Ver lista de departamentos
+            2. Agregar departamento
+            3. Actualizar departamento
+            4. Eliminar departamento
+            5. Volver al menú principal""")
+
+    elif opcion == "6":
+
+        print("""Seleccione una opción:
+            1. Registrar tiempo en proyecto
+            2. Listar registros de tiempo por empleado
+            3. Listar registros de tiempo por proyecto
+            4. Ver registros de tiempo por fecha
+            5. Volver al menú principal""")
+
+    elif opcion == "7":
+
+        id_empleado = int(input("Ingrese el ID del empleado para generar el informe: "))
+        informe = AdministradorDAO().generar_informe(id_empleado)
+        AdministradorDAO().generar_informe_pdf(informe)
