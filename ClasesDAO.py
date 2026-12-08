@@ -187,10 +187,23 @@ class UsuarioDAO:
             conx.close()
 
             return lista_usuarios
-        
+
         except Exception as e:
             print(e)
             return list()
+
+    def tiene_usuario(self, id_empleado) -> bool:
+        try:
+            sql = "SELECT * FROM usuarios WHERE id_empleado = %s"
+            conx = Conectar()
+            cursor = conx.cursor()
+            cursor.execute(sql, (id_empleado,))
+            existe = cursor.fetchone() is not None
+            conx.close()
+            return existe
+        except Exception as e:
+            print(e)
+            return False
 
 class ProyectoDAO:
     
@@ -654,7 +667,20 @@ class DepartamentoDAO:
         except Exception as e:
             print(e)
             return False
-    
+
+    def tiene_empleados(self, id_departamento) -> bool:
+        try:
+            sql = "SELECT * FROM empleados WHERE id_departamento = %s LIMIT 1"
+            conx = Conectar()
+            cursor = conx.cursor()
+            cursor.execute(sql, (id_departamento,))
+            existe = cursor.fetchone() is not None
+            conx.close()
+            return existe
+        except Exception as e:
+            print(e)
+            return False
+
     def eliminar_departamento(self, id_departamento) -> bool:
         try:
             sql = "DELETE FROM departamentos WHERE id_departamento = %s"

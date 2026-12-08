@@ -60,7 +60,7 @@ def gestion_admin():
             2. Agregar empleado
             3. Actualizar información de un empleado
             4. Eliminar empleado
-            5. Salir""")
+            5. Volver al menú principal""")
 
         opcion_emp = input("Ingrese el número de la opción deseada: ")
         empleado_dao = EmpleadoDAO()
@@ -100,7 +100,7 @@ def gestion_admin():
                 otra_accion("empleados")
             else:
                 print("Error al agregar el empleado. Por favor, intente nuevamente.")
-                gestion_admin()
+                otra_accion("empleados")
 
         elif opcion_emp == "3":
 
@@ -150,7 +150,7 @@ def gestion_admin():
                     otra_accion("empleados")
                 else:
                     print("Error al actualizar el empleado. Por favor, intente nuevamente.")
-                    gestion_admin()
+                    otra_accion("empleados")
             else:
                 print("Empleado no encontrado.")
                 otra_accion("empleados")
@@ -164,6 +164,26 @@ def gestion_admin():
                 otra_accion("empleados")
                 return
 
+            if not empleado_dao.obtener_empleados(empleado_id):
+                print("Empleado no encontrado.")
+                otra_accion("empleados")
+                return
+
+            if RegistroTiempoDAO().listar_registros_por_empleado(empleado_id):
+                print("No se puede eliminar: el empleado tiene registros de tiempo asociados.")
+                otra_accion("empleados")
+                return
+
+            if ProyectoAsignadoDAO().listar_proyectos_por_empleado(empleado_id):
+                print("No se puede eliminar: el empleado tiene proyectos asignados. Desasígnelo primero.")
+                otra_accion("empleados")
+                return
+
+            if UsuarioDAO().tiene_usuario(empleado_id):
+                print("No se puede eliminar: el empleado tiene un usuario. Elimine el usuario primero.")
+                otra_accion("empleados")
+                return
+
             if empleado_dao.eliminar_empleado(empleado_id):
                 print("Empleado eliminado exitosamente.")
             else:
@@ -171,8 +191,7 @@ def gestion_admin():
             otra_accion("empleados")
 
         elif opcion_emp == "5":
-            print("Saliendo de la gestión de empleados.")
-            return
+            gestion_admin()
 
         else:
             print("Opción inválida. Por favor, seleccione una opción válida.")
@@ -226,7 +245,7 @@ def gestion_admin():
                 otra_accion("proyectos")
             else:
                 print("Ocurrió un error al agregar el proyecto. Por favor, intente nuevamente.")
-                gestion_admin()
+                otra_accion("proyectos")
 
         elif opcion_proy == "3":
 
@@ -264,7 +283,7 @@ def gestion_admin():
                     otra_accion("proyectos")
                 else:
                     print("Ocurrió un error al actualizar el proyecto. Por favor, intente nuevamente.")
-                    gestion_admin()
+                    otra_accion("proyectos")
 
             else:
                 print("Proyecto no encontrado.")
@@ -276,6 +295,21 @@ def gestion_admin():
                 proyecto_id = int(input("Ingrese el ID del proyecto a eliminar: "))
             except ValueError:
                 print("El ID debe ser un número entero.")
+                otra_accion("proyectos")
+                return
+
+            if proyecto_dao.obtener_proyecto(proyecto_id) is None:
+                print("Proyecto no encontrado.")
+                otra_accion("proyectos")
+                return
+
+            if RegistroTiempoDAO().listar_registros_por_proyecto(proyecto_id):
+                print("No se puede eliminar: el proyecto tiene registros de tiempo asociados.")
+                otra_accion("proyectos")
+                return
+
+            if ProyectoAsignadoDAO().listar_empleados_por_proyecto(proyecto_id):
+                print("No se puede eliminar: el proyecto tiene empleados asignados. Desasígnelos primero.")
                 otra_accion("proyectos")
                 return
 
@@ -633,6 +667,16 @@ def gestion_admin():
                 id_departamento = int(input("Ingrese el ID del departamento a eliminar: "))
             except ValueError:
                 print("El ID debe ser un número entero.")
+                otra_accion("departamentos")
+                return
+
+            if departamento_dao.obtener_departamento(id_departamento) is None:
+                print("Departamento no encontrado.")
+                otra_accion("departamentos")
+                return
+
+            if departamento_dao.tiene_empleados(id_departamento):
+                print("No se puede eliminar: el departamento tiene empleados. Cámbielos de departamento primero.")
                 otra_accion("departamentos")
                 return
 

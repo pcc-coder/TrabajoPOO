@@ -63,7 +63,7 @@ def menu_usuario(usuario):
                 otra_accion_usuario("empleados", usuario)
             else:
                 print("Error al actualizar el empleado. Por favor, intente nuevamente.")
-                menu_usuario(usuario)
+                otra_accion_usuario("empleados", usuario)
         else:
             print("Empleado no encontrado.")
             otra_accion_usuario("empleados", usuario)
@@ -95,16 +95,24 @@ def menu_usuario(usuario):
             fecha = datetime.today().strftime("%Y-%m-%d")
 
         try:
+            id_proyecto = int(input("Ingrese el ID del proyecto: "))
+        except ValueError:
+            print("Error: El ID del proyecto debe ser un número entero.")
+            otra_accion_usuario("registros de tiempo", usuario)
+            return
+
+        if ProyectoDAO().obtener_proyecto(id_proyecto) is None:
+            print("El proyecto no existe.")
+            otra_accion_usuario("registros de tiempo", usuario)
+            return
+
+        try:
             registro = RegistroTiempoDTO(
                 fecha,
                 leer_decimal("Ingrese las horas trabajadas: "),
                 input("Ingrese una descripción del trabajo realizado: "),
                 usuario["id_empleado"],
-                int(input("Ingrese el ID del proyecto: ")))
-        except ValueError:
-            print("Error: El ID del proyecto debe ser un número entero.")
-            otra_accion_usuario("registros de tiempo", usuario)
-            return
+                id_proyecto)
         except Exception as e:
             print(e)
             otra_accion_usuario("registros de tiempo", usuario)
