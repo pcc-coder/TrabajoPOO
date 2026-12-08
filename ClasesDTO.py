@@ -180,7 +180,7 @@ class UsuarioDTO(EmpleadoDTO):
         else:
             self._tipo_usuario = tipo_usuario.capitalize()
 
-class Registro_tiempoDTO:
+class RegistroTiempoDTO:
     _fecha : date
     _horas_trabajadas : float
     _descripcion : str

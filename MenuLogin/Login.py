@@ -4,7 +4,7 @@ from ClasesDTO import UsuarioDTO
 from cryptography.hazmat.primitives.asymmetric import rsa, padding
 from cryptography.hazmat.primitives import hashes
 
-def inicio_sesion() -> dict:
+def inicio_sesion() -> dict | None:
 
     input_nom_user = input("Ingrese su nombre de usuario: ")
     input_pass_user = input("Ingrese la contraseña: ")
@@ -24,19 +24,16 @@ def inicio_sesion() -> dict:
     nom_user = input_nom_user
     pass_user = hasheador(input_pass_user)
 
-    sql = "SELECT nombre_user, contrasena_user, tipo_usuario FROM usuarios WHERE nombre_user = %s"
+    sql = "SELECT id_empleado, nombre_user, contrasena_user, tipo_usuario FROM usuarios WHERE nombre_user = %s"
     try:
         conx = Conectar()
         cursor = conx.cursor(dictionary=True)
-        try:
-            cursor.execute(sql, (nom_user,))
-        except Exception as e:
-            print(e)
-            return {}
-
+        cursor.execute(sql, (nom_user,))
         resultado = cursor.fetchone()
+
         if not resultado or not isinstance(resultado, dict):
             print("El usuario no existe. Intente nuevamente.")
+            conx.close()
             return {}
 
         cursor.close()
@@ -49,7 +46,11 @@ def inicio_sesion() -> dict:
 
     if nom_user == resultado["nombre_user"] and pass_user == resultado["contrasena_user"]:
         print("Inicio de sesión exitoso")
-        return resultado
+        return {
+            "id_empleado": resultado["id_empleado"],
+            "nombre_user": resultado["nombre_user"],
+            "tipo_usuario": resultado["tipo_usuario"]
+        }
     
     else:
         print("Los datos ingresados son incorrectos. Intente nuevamente.")

@@ -1,6 +1,6 @@
 -- departamentos
 CREATE TABLE departamentos (
-  id_departamento INT PRIMARY KEY,
+    id_departamento INT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     gerente_asociado INT
 );
@@ -27,8 +27,7 @@ FOREIGN KEY (id_departamento) REFERENCES departamentos(id_departamento);
 
 -- usuarios
 CREATE TABLE usuarios (
-    id_usuario INT PRIMARY KEY,
-    id_empleado INT NOT NULL UNIQUE,
+    id_empleado INT NOT NULL PRIMARY KEY,
     nombre_user VARCHAR(80) NOT NULL UNIQUE,
     contrasena_user VARCHAR(255) NOT NULL,
     tipo_usuario VARCHAR(40) NOT NULL
@@ -75,3 +74,9 @@ FOREIGN KEY (id_empleado) REFERENCES empleados(id_empleado);
 ALTER TABLE registros_tiempo
 ADD CONSTRAINT fk_rt_proyecto
 FOREIGN KEY (id_proyecto) REFERENCES proyectos(id_proyecto);
+
+SET FOREIGN_KEY_CHECKS = 0;
+ALTER TABLE empleados MODIFY id_empleado INT(11) NOT NULL AUTO_INCREMENT;
+ALTER TABLE proyectos MODIFY id_proyecto INT(11) NOT NULL AUTO_INCREMENT;
+SET FOREIGN_KEY_CHECKS = 1;
+ALTER TABLE registros_tiempo MODIFY id_registro INT(11) NOT NULL AUTO_INCREMENT;

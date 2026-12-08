@@ -2,7 +2,7 @@ from ClasesDAO import EmpleadoDAO, ProyectoDAO, UsuarioDAO, AdministradorDAO, De
 from MenuLogin.Login import inicio_sesion
 from datetime import datetime
 from hashlib import sha256
-from ClasesDTO import EmpleadoDTO, UsuarioDTO, AdministradorDTO, ProyectoDTO, DepartamentoDTO, ProyectoAsignadoDTO, Registro_tiempoDTO
+from ClasesDTO import EmpleadoDTO, UsuarioDTO, AdministradorDTO, ProyectoDTO, DepartamentoDTO, ProyectoAsignadoDTO, RegistroTiempoDTO
 
 
 # ---------- Funciones de apoyo ----------
@@ -31,8 +31,11 @@ def otra_accion(seccion: str) -> None:
     respuesta = input("¿Quiere realizar otra acción? (s/n)")
     if respuesta.lower() == "s":
         gestion_admin()
-    else:
+    elif respuesta.lower() == "n":
         print(f"Saliendo de la gestión de {seccion}.")
+    else:
+        print("Respuesta no válida. Por favor, ingrese 's' para sí o 'n' para no.")
+        otra_accion(seccion)
 
 
 
@@ -590,9 +593,13 @@ def gestion_admin():
                 otra_accion("departamentos")
                 return
             actual = None
-            for dep in departamento_dao.listar_departamentos():
-                if dep.Id_Departamento == id_departamento:
-                    actual = dep
+            departamento = departamento_dao.obtener_departamento(id_departamento)
+            if departamento:
+                actual = DepartamentoDTO(departamento.Id_Departamento, departamento.Nombre_Dept, departamento.Gerente_Asociado)
+            else:
+                print("Departamento no encontrado.")
+                otra_accion("departamentos")
+                return
 
             if actual:
 
@@ -661,7 +668,7 @@ def gestion_admin():
                 fecha = datetime.today().strftime("%Y-%m-%d")
 
             try:
-                registro = Registro_tiempoDTO(
+                registro = RegistroTiempoDTO(
                     fecha,
                     leer_decimal("Ingrese las horas trabajadas: "),
                     input("Ingrese una descripción del trabajo realizado: "),

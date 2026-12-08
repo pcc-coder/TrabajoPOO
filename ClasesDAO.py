@@ -595,6 +595,27 @@ class DepartamentoDAO:
         except Exception as e:
             print(e)
             return False
+
+    def obtener_departamento(self, id_departamento) -> DepartamentoDTO | None:
+        try:
+            sql = "SELECT id_departamento, nombre, gerente_asociado FROM departamentos WHERE id_departamento = %s"
+            conx = Conectar()
+            cursor = conx.cursor()
+            cursor.execute(sql, (id_departamento,))
+            departamento = cursor.fetchone()
+            if cursor.rowcount == 0:
+                conx.close()
+                return None
+            conx.close()
+
+            if departamento is not None:
+                return DepartamentoDTO(departamento[0], departamento[1], departamento[2])
+            else:
+                return None
+        
+        except Exception as e:
+            print(e)
+            return None
         
     def listar_departamentos(self) -> list:
         try:
