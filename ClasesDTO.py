@@ -22,7 +22,7 @@ def _validar_id(valor: int, mensaje: str) -> int:
 
 
 class EmpleadoDTO:
-    _id_empleado : int
+    _id_empleado : int | None
     _nombre : str
     _direccion : str
     _numero_telefono : str
@@ -31,7 +31,7 @@ class EmpleadoDTO:
     _salario : int
     _id_departamento : int
 
-    def __init__(self, id_empleado : int, nombre : str, direccion : str,
+    def __init__(self, id_empleado : int | None, nombre : str, direccion : str,
                     numero_telefono : str,  correo_electronico : str, fecha_inicio : str, salario : int, id_departamento : int):
         self.Id_Empleado = id_empleado
         self.Nombre = nombre
@@ -43,12 +43,15 @@ class EmpleadoDTO:
         self.Id_Departamento = id_departamento
 
     @property
-    def Id_Empleado(self) -> int:
+    def Id_Empleado(self) -> int | None:
         return self._id_empleado
 
     @Id_Empleado.setter
-    def Id_Empleado(self, id_empleado: int) -> None:
-        self._id_empleado = _validar_id(id_empleado, 'El id debe ser mayor a 0')
+    def Id_Empleado(self, id_empleado: int | None) -> None:
+        if id_empleado is None:
+            self._id_empleado = None
+        else:
+            self._id_empleado = _validar_id(id_empleado, 'El id debe ser mayor a 0')
 
     @property
     def Nombre(self) -> str:
@@ -161,8 +164,8 @@ class UsuarioDTO(EmpleadoDTO):
 
     @Contrasena_user.setter
     def Contrasena_user(self, contrasena_user: str) -> None:
-        if len(contrasena_user) < 8 :
-            raise Exception('La contraseña debe tener al menos 8 caracteres')
+        if len(contrasena_user) != 64:
+            raise Exception ("Ocurrió un error al generar la contraseña. Por favor, intente nuevamente.")
         else:
             self._contrasena_user = contrasena_user
 
@@ -241,9 +244,9 @@ class Registro_tiempoDTO:
 class DepartamentoDTO:
     _id_departamento : int
     _nombre_dept : str
-    _gerente_asociado : int
+    _gerente_asociado : int | None
 
-    def __init__(self, id_departamento : int, nombre_dept : str, gerente_asociado : int):
+    def __init__(self, id_departamento : int, nombre_dept : str, gerente_asociado : int | None):
 
         self.Id_Departamento = id_departamento
         self.Nombre_Dept = nombre_dept
@@ -269,12 +272,16 @@ class DepartamentoDTO:
             self._nombre_dept = nombre
 
     @property
-    def Gerente_Asociado(self) -> int:
+    def Gerente_Asociado(self) -> int | None:
         return self._gerente_asociado
 
     @Gerente_Asociado.setter
-    def Gerente_Asociado(self, gerente_asociado: int) -> None:
-        self._gerente_asociado = _validar_id(gerente_asociado, 'El gerente asociado no es valido')
+    def Gerente_Asociado(self, gerente_asociado: int | None) -> None:
+        # None = departamento sin gerente (permitido por la base de datos)
+        if gerente_asociado is None:
+            self._gerente_asociado = None
+        else:
+            self._gerente_asociado = _validar_id(gerente_asociado, 'El gerente asociado no es valido')
 
 class ProyectoAsignadoDTO:
     _id_proyecto : int
@@ -332,25 +339,18 @@ class AdministradorDTO(EmpleadoDTO):
         super().__init__(id_empleado, nombre, direccion, numero_telefono, correo_electronico, fecha_inicio, salario, id_departamento)
 
 class ProyectoDTO:
-    _id_proyecto : int
+    _id_proyecto : int | None
     _nombre_proyecto : str
     _descripcion : str
     _fecha_inicio_proyecto : date
 
-    def __init__(self, id_proyecto : int, nombre_proyecto : str, descripcion : str, fecha_inicio_pr : str | date):
+    def __init__(self, id_proyecto : int | None, nombre_proyecto : str, descripcion : str, fecha_inicio_pr : str | date):
 
         self.Id_Proyecto = id_proyecto
         self.Nombre_Proyecto = nombre_proyecto
         self.Descripcion = descripcion
         self.Fecha_Inicio_Proyecto = fecha_inicio_pr
 
-    @property
-    def Id_Proyecto(self) -> int:
-        return self._id_proyecto
-
-    @Id_Proyecto.setter
-    def Id_Proyecto(self, id_proyecto: int) -> None:
-        self._id_proyecto = _validar_id(id_proyecto, 'El id proyecto debe ser mayor a 0')
 
     @property
     def Nombre_Proyecto(self) -> str:

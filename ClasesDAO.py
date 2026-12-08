@@ -1,6 +1,5 @@
 from Conexion import Conectar
-from ClasesDTO import EmpleadoDTO, UsuarioDTO, ProyectoDTO, DepartamentoDTO, ProyectoAsignadoDTO, Registro_tiempoDTO, AdministradorDTO
-import csv
+from ClasesDTO import EmpleadoDTO, ProyectoDTO, DepartamentoDTO
 from datetime import datetime
 from pathlib import Path
 from fpdf import FPDF, XPos, YPos
@@ -9,15 +8,12 @@ class EmpleadoDAO:
     
     def insertar_empleado(self, empleado) -> bool:
         try:
-            sql = "INSERT INTO empleados (id_empleado, nombre, direccion, numero_telefono, fecha_inicio, correo, salario, id_departamento) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+            sql = "INSERT INTO empleados (nombre, direccion, numero_telefono, fecha_inicio, correo_electronico, salario, id_departamento) VALUES (%s, %s, %s, %s, %s, %s, %s)"
             conx = Conectar()
             cursor = conx.cursor()
-            
-            try:
-                cursor.execute(sql, (empleado.Id_Empleado, empleado.Nombre, empleado.Direccion, empleado.Numero_Telefono, empleado.Fecha_Inicio, empleado.Correo_Electronico, empleado.Salario, empleado.Id_Departamento))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (empleado.Nombre, empleado.Direccion, empleado.Numero_Telefono, empleado.Fecha_Inicio, empleado.Correo_Electronico, empleado.Salario, empleado.Id_Departamento))
             conx.commit()
+            empleado.Id_Empleado = cursor.lastrowid   # ID generado por AUTO_INCREMENT
             conx.close()
             return True
             
@@ -30,34 +26,31 @@ class EmpleadoDAO:
             sql = "SELECT * FROM empleados WHERE id_empleado = %s"
             conx = Conectar()
             cursor = conx.cursor(dictionary=True)
-            try:
-                cursor.execute(sql, (id_empleado,))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (id_empleado,))
 
-            empleado = {}
             empleado = cursor.fetchone()
+            if cursor.rowcount == 0:
+                conx.close()
+                return {}
             conx.close()
 
             if isinstance(empleado, dict):
                 return empleado
-        
+            return {}
+            
         except Exception as e:
             print(e)
             return {}
         
     def actualizar_empleado(self, empleado) -> bool:
         try:
-            sql = "UPDATE empleados SET nombre = COALESCE(%s, nombre), direccion = COALESCE(%s, direccion), numero_telefono = COALESCE(%s, numero_telefono), fecha_inicio = COALESCE(%s, fecha_inicio), correo = COALESCE(%s, correo), salario = COALESCE(%s, salario), id_departamento = COALESCE(%s, id_departamento) WHERE id_empleado = %s"
+            sql = "UPDATE empleados SET nombre = COALESCE(%s, nombre), direccion = COALESCE(%s, direccion), numero_telefono = COALESCE(%s, numero_telefono), fecha_inicio = COALESCE(%s, fecha_inicio), correo_electronico = COALESCE(%s, correo_electronico), salario = COALESCE(%s, salario), id_departamento = COALESCE(%s, id_departamento) WHERE id_empleado = %s"
             conx = Conectar()
             cursor = conx.cursor()
-
-            try:
-                cursor.execute(sql,(empleado.Nombre, empleado.Direccion, empleado.Numero_Telefono, empleado.Fecha_Inicio, empleado.Correo_Electronico, empleado.Salario, empleado.Id_Departamento, empleado.Id_Empleado))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql,(empleado.Nombre, empleado.Direccion, empleado.Numero_Telefono, empleado.Fecha_Inicio, empleado.Correo_Electronico, empleado.Salario, empleado.Id_Departamento, empleado.Id_Empleado))
             conx.commit()
             conx.close()
+            
             return True
 
         except Exception as e:
@@ -69,11 +62,10 @@ class EmpleadoDAO:
             sql = "DELETE FROM empleados WHERE id_empleado = %s"
             conx = Conectar()
             cursor = conx.cursor()
-
-            try:
-                cursor.execute(sql, (id_empleado,))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (id_empleado,))
+            if cursor.rowcount == 0:
+                conx.close()
+                return False
             conx.commit()
             conx.close()
             return True
@@ -84,16 +76,16 @@ class EmpleadoDAO:
 
     def listar_empleados(self) -> list:
         try:
-            # Columnas explícitas, en el mismo orden que el constructor de EmpleadoDTO
-            sql = "SELECT id_empleado, nombre, direccion, numero_telefono, correo, fecha_inicio, salario, id_departamento FROM empleados"
+            sql = "SELECT id_empleado, nombre, direccion, numero_telefono, correo_electronico, fecha_inicio, salario, id_departamento FROM empleados"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql)
-            except Exception as e:
-                print(e)
-                
+            cursor.execute(sql)
+
             empleados = cursor.fetchall()
+            if cursor.rowcount == 0:
+                conx.close()
+                return list()
+            
             lista_empleados = list()
 
             for per in empleados:
@@ -115,13 +107,10 @@ class UsuarioDAO:
 
     def asignar_usuario(self, usuario) -> bool:
         try:
-            sql = "INSERT INTO usuarios (id_empleado, nombre_usuario, contrasena_usuario, tipo_usuario) VALUES (%s, %s, %s, %s)"
+            sql = "INSERT INTO usuarios (id_empleado, nombre_user, contrasena_user, tipo_usuario) VALUES (%s, %s, %s, %s)"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (usuario.Id_Empleado, usuario.Nombre_user, usuario.Contrasena_user, usuario.Tipo_usuario))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (usuario.Id_Empleado, usuario.Nombre_user, usuario.Contrasena_user, usuario.Tipo_usuario))
             conx.commit()
             conx.close()
             return True
@@ -132,13 +121,15 @@ class UsuarioDAO:
 
     def cambiar_contrasena(self, nombre_usuario, nueva_contrasena) -> bool:
         try:
-            sql = "UPDATE usuarios SET contrasena_usuario = %s WHERE nombre_usuario = %s"
+            sql = "UPDATE usuarios SET contrasena_user = %s WHERE nombre_user = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (nueva_contrasena, nombre_usuario))
-            except Exception as e:
-                print(e)
+            # Se revisa que el usuario exista antes, porque si la contraseña es la misma el UPDATE cambia 0 filas
+            cursor.execute("SELECT 1 FROM usuarios WHERE nombre_user = %s", (nombre_usuario,))
+            if cursor.rowcount == 0:
+                conx.close()
+                return False
+            cursor.execute(sql, (nueva_contrasena, nombre_usuario))
             conx.commit()
             conx.close()
             return True
@@ -149,13 +140,14 @@ class UsuarioDAO:
 
     def actualizar_tipo_usuario(self, nombre_usuario, tipo_usuario) -> bool:
         try:
-            sql = "UPDATE usuarios SET tipo_usuario = %s WHERE nombre_usuario = %s"
+            sql = "UPDATE usuarios SET tipo_usuario = %s WHERE nombre_user = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (tipo_usuario, nombre_usuario))
-            except Exception as e:
-                print(e)
+            cursor.execute("SELECT 1 FROM usuarios WHERE nombre_user = %s", (nombre_usuario,))
+            if cursor.rowcount == 0:
+                conx.close()
+                return False
+            cursor.execute(sql, (tipo_usuario, nombre_usuario))
             conx.commit()
             conx.close()
             return True
@@ -166,13 +158,13 @@ class UsuarioDAO:
 
     def eliminar_usuario(self, nombre_usuario) -> bool:
         try:
-            sql = "DELETE FROM usuarios WHERE nombre_usuario = %s"
+            sql = "DELETE FROM usuarios WHERE nombre_user = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (nombre_usuario,))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (nombre_usuario,))
+            if cursor.rowcount == 0:
+                conx.close()
+                return False
             conx.commit()
             conx.close()
             return True
@@ -183,17 +175,15 @@ class UsuarioDAO:
 
     def listar_usuarios(self) -> list:
         try:
-            sql = "SELECT nombre_usuario FROM usuarios"
+            sql = "SELECT nombre_user FROM usuarios"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql)
-            except Exception as e:
-                print(e)
-                
-            lista_usuarios = list()
+            cursor.execute(sql)
             lista_usuarios = list(cursor.fetchall())
-
+            if cursor.rowcount == 0:
+                conx.close()
+                return list()
+            
             conx.close()
 
             return lista_usuarios
@@ -206,14 +196,12 @@ class ProyectoDAO:
     
     def insertar_proyecto(self, proyecto) -> bool:
         try:
-            sql = "INSERT INTO proyectos (id_proyecto, nombre_proyecto, descripcion_proyecto, fecha_inicio) VALUES (%s, %s, %s, %s)"
+            sql = "INSERT INTO proyectos (nombre, descripcion, fecha_inicio) VALUES (%s, %s, %s)"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (proyecto.Id_Proyecto, proyecto.Nombre_Proyecto, proyecto.Descripcion, proyecto.Fecha_Inicio_Proyecto))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (proyecto.Nombre_Proyecto, proyecto.Descripcion, proyecto.Fecha_Inicio_Proyecto))
             conx.commit()
+            proyecto.Id_Proyecto = cursor.lastrowid
             conx.close()
             return True
 
@@ -223,15 +211,15 @@ class ProyectoDAO:
 
     def listar_proyectos(self) -> list:
         try:
-            sql = "SELECT id_proyecto, nombre_proyecto, descripcion_proyecto, fecha_inicio FROM proyectos"
+            sql = "SELECT id_proyecto, nombre, descripcion, fecha_inicio FROM proyectos"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql)
-            except Exception as e:
-                print(e)
-                
+            cursor.execute(sql)
             proyectos = cursor.fetchall()
+            if cursor.rowcount == 0:
+                conx.close()
+                return list()
+            
             lista_proyectos = list()
 
             for per in proyectos:
@@ -241,7 +229,6 @@ class ProyectoDAO:
                 except Exception as e:
                     print(e)
 
-            conx.commit()
             conx.close()
 
             return lista_proyectos
@@ -250,17 +237,16 @@ class ProyectoDAO:
             print(e)
             return list()
 
-    def obtener_proyecto(self, id_proyecto) -> ProyectoDTO:
+    def obtener_proyecto(self, id_proyecto) -> ProyectoDTO | None:
         try:
-            sql = "SELECT id_proyecto, nombre_proyecto, descripcion_proyecto, fecha_inicio FROM proyectos WHERE id_proyecto = %s"
+            sql = "SELECT id_proyecto, nombre, descripcion, fecha_inicio FROM proyectos WHERE id_proyecto = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (id_proyecto,))
-            except Exception as e:
-                print(e)
-                
+            cursor.execute(sql, (id_proyecto,))
             proyecto = cursor.fetchone()
+            if cursor.rowcount == 0:
+                conx.close()
+                return None
             conx.close()
 
             if proyecto is not None:
@@ -274,13 +260,10 @@ class ProyectoDAO:
     
     def actualizar_proyecto(self, proyecto) -> bool:
         try:
-            sql = "UPDATE proyectos SET nombre_proyecto = COALESCE(%s, nombre_proyecto), descripcion_proyecto = COALESCE(%s, descripcion_proyecto), fecha_inicio = COALESCE(%s, fecha_inicio) WHERE id_proyecto = %s"
+            sql = "UPDATE proyectos SET nombre = COALESCE(%s, nombre), descripcion = COALESCE(%s, descripcion), fecha_inicio = COALESCE(%s, fecha_inicio) WHERE id_proyecto = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (proyecto.Nombre_Proyecto, proyecto.Descripcion, proyecto.Fecha_Inicio_Proyecto, proyecto.Id_Proyecto))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (proyecto.Nombre_Proyecto, proyecto.Descripcion, proyecto.Fecha_Inicio_Proyecto, proyecto.Id_Proyecto))
             conx.commit()
             conx.close()
             return True
@@ -294,10 +277,10 @@ class ProyectoDAO:
             sql = "DELETE FROM proyectos WHERE id_proyecto = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (id_proyecto,))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (id_proyecto,))
+            if cursor.rowcount == 0:
+                conx.close()
+                return False
             conx.commit()
             conx.close()
             return True
@@ -310,13 +293,10 @@ class ProyectoAsignadoDAO:
     
     def asignar_empleado_proyecto(self, id_empleado, id_proyecto) -> bool:
         try:
-            sql = "INSERT INTO proyecto_asignado (id_empleado, id_proyecto) VALUES (%s, %s)"
+            sql = "INSERT INTO proyectos_asignados (id_empleado, id_proyecto) VALUES (%s, %s)"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (id_empleado, id_proyecto))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (id_empleado, id_proyecto))
             conx.commit()
             conx.close()
             return True
@@ -326,13 +306,13 @@ class ProyectoAsignadoDAO:
             
     def eliminar_empleado_proyecto(self, id_empleado, id_proyecto) -> bool:
         try:
-            sql = "DELETE FROM proyecto_asignado WHERE id_empleado = %s AND id_proyecto = %s"
+            sql = "DELETE FROM proyectos_asignados WHERE id_empleado = %s AND id_proyecto = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (id_empleado, id_proyecto))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (id_empleado, id_proyecto))
+            if cursor.rowcount == 0:
+                conx.close()
+                return False
             conx.commit()
             conx.close()
             return True
@@ -342,14 +322,14 @@ class ProyectoAsignadoDAO:
         
     def listar_empleados_por_proyecto(self, id_proyecto) -> list:
         try:
-            sql = "SELECT id_empleado FROM proyecto_asignado WHERE id_proyecto = %s"
+            sql = "SELECT id_empleado FROM proyectos_asignados WHERE id_proyecto = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (id_proyecto,))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (id_proyecto,))
             empleados = cursor.fetchall()
+            if cursor.rowcount == 0:
+                conx.close()
+                return list()
             conx.close()
             return empleados
         except Exception as e:
@@ -358,14 +338,14 @@ class ProyectoAsignadoDAO:
 
     def listar_proyectos_por_empleado(self, id_empleado) -> list:
         try:
-            sql = "SELECT id_proyecto FROM proyecto_asignado WHERE id_empleado = %s"
+            sql = "SELECT id_proyecto FROM proyectos_asignados WHERE id_empleado = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (id_empleado,))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (id_empleado,))
             proyectos = cursor.fetchall()
+            if cursor.rowcount == 0:
+                conx.close()
+                return list()
             conx.close()
             return proyectos
         except Exception as e:
@@ -376,13 +356,10 @@ class RegistroTiempoDAO:
     
     def registrar_tiempo(self, registro) -> bool:
         try:
-            sql = "INSERT INTO registro_tiempo (id_empleado, id_proyecto, fecha, horas_trabajadas) VALUES (%s, %s, %s, %s)"
+            sql = "INSERT INTO registros_tiempo (id_empleado, id_proyecto, descripcion, fecha, horas_trabajadas) VALUES (%s, %s, %s, %s, %s)"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (registro.Id_Empleado, registro.Id_Proyecto, registro.Fecha, registro.Horas_trabajadas))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (registro.Id_Empleado, registro.Id_Proyecto, registro.Descripcion, registro.Fecha, registro.Horas_trabajadas))
             conx.commit()
             conx.close()
             return True
@@ -393,14 +370,14 @@ class RegistroTiempoDAO:
         
     def listar_registros_por_empleado(self, id_empleado) -> list:
         try:
-            sql = "SELECT * FROM registro_tiempo WHERE id_empleado = %s"
+            sql = "SELECT id_empleado, id_proyecto, fecha, horas_trabajadas, descripcion FROM registros_tiempo WHERE id_empleado = %s ORDER BY fecha"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (id_empleado,))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (id_empleado,))
             registros = cursor.fetchall()
+            if cursor.rowcount == 0:
+                conx.close()
+                return list()
             conx.close()
             return registros
         except Exception as e:
@@ -409,14 +386,14 @@ class RegistroTiempoDAO:
         
     def listar_registros_por_proyecto(self, id_proyecto) -> list:
         try:
-            sql = "SELECT * FROM registro_tiempo WHERE id_proyecto = %s"
+            sql = "SELECT id_empleado, id_proyecto, fecha, horas_trabajadas, descripcion FROM registros_tiempo WHERE id_proyecto = %s ORDER BY fecha"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (id_proyecto,))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (id_proyecto,))
             registros = cursor.fetchall()
+            if cursor.rowcount == 0:
+                conx.close()
+                return list()
             conx.close()
             return registros
         except Exception as e:
@@ -425,30 +402,14 @@ class RegistroTiempoDAO:
         
     def listar_registros_por_fecha(self, fecha) -> list:
         try:
-            sql = "SELECT id_empleado, id_proyecto, fecha, horas_trabajadas FROM registro_tiempo WHERE fecha = %s"
+            sql = "SELECT id_empleado, id_proyecto, fecha, horas_trabajadas, descripcion FROM registros_tiempo WHERE fecha = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (fecha,))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (fecha,))
             registros = cursor.fetchall()
-            conx.close()
-            return registros
-        except Exception as e:
-            print(e)
-            return list()
-
-    def ver_registros(self) -> list:
-        try:
-            sql = "SELECT * FROM registro_tiempo"
-            conx = Conectar()
-            cursor = conx.cursor()
-            try:
-                cursor.execute(sql)
-            except Exception as e:
-                print(e)
-            registros = cursor.fetchall()
+            if cursor.rowcount == 0:
+                conx.close()
+                return list()
             conx.close()
             return registros
         except Exception as e:
@@ -457,15 +418,19 @@ class RegistroTiempoDAO:
 
 class AdministradorDAO:
 
+    # Los administradores son los usuarios con tipo_usuario = 'Administrador' (no hay tabla aparte)
+
     def asignar_admin(self, id_empleado) -> bool:
+        # Convierte en administrador al usuario del empleado. El empleado debe tener un usuario asignado.
         try:
-            sql = "INSERT INTO administradores (id_empleado) VALUES (%s)"
+            sql = "UPDATE usuarios SET tipo_usuario = 'Administrador' WHERE id_empleado = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (id_empleado,))
-            except Exception as e:
-                print(e)
+            cursor.execute("SELECT 1 FROM usuarios WHERE id_empleado = %s", (id_empleado,))
+            if cursor.rowcount == 0:
+                conx.close()
+                return False
+            cursor.execute(sql, (id_empleado,))
             conx.commit()
             conx.close()
             return True
@@ -475,14 +440,15 @@ class AdministradorDAO:
             return False
 
     def eliminar_admin(self, id_empleado) -> bool:
+        # Le quita el rol de administrador: su usuario vuelve a ser de tipo 'Empleado'
         try:
-            sql = "DELETE FROM administradores WHERE id_empleado = %s"
+            sql = "UPDATE usuarios SET tipo_usuario = 'Empleado' WHERE id_empleado = %s AND tipo_usuario = 'Administrador'"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (id_empleado,))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (id_empleado,))
+            if cursor.rowcount == 0:
+                conx.close()
+                return False
             conx.commit()
             conx.close()
             return True
@@ -490,17 +456,21 @@ class AdministradorDAO:
         except Exception as e:
             print(e)
             return False
-        
+
     def listar_admins(self) -> list:
+        # Devuelve tuplas (id_empleado, nombre del empleado, nombre de usuario)
         try:
-            sql = "SELECT * FROM administradores"
+            sql = """SELECT u.id_empleado, e.nombre, u.nombre_user
+                     FROM usuarios u
+                     JOIN empleados e ON e.id_empleado = u.id_empleado
+                     WHERE u.tipo_usuario = 'Administrador'"""
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql)
-            except Exception as e:
-                print(e)
+            cursor.execute(sql)
             admins = cursor.fetchall()
+            if cursor.rowcount == 0:
+                conx.close()
+                return list()
             conx.close()
             return admins
         except Exception as e:
@@ -508,60 +478,42 @@ class AdministradorDAO:
             return list()
         
     def generar_informe(self, id_empleado:int) -> dict:
-        # Devuelve un dict con el empleado (incluye su departamento), sus proyectos y sus registros de tiempo
-        conx = None
         try:
-
-            registro_informe = {}
 
             conx = Conectar()
             cursor = conx.cursor()
 
-            sql_empleado = """SELECT e.id_empleado, e.nombre, e.correo, e.id_departamento, d.nombre_departamento, d.gerente
+            sql_empleado = """SELECT e.id_empleado, e.nombre, e.correo_electronico, e.id_departamento, d.nombre, d.gerente_asociado
                         FROM empleados e
                         LEFT JOIN departamentos d ON d.id_departamento = e.id_departamento
                         WHERE e.id_empleado = %s"""
-            try:
-                cursor.execute(sql_empleado, (id_empleado,))
-            except Exception as e:
-                print(e)
-
+            
+            cursor.execute(sql_empleado, (id_empleado,))            
             empleado = cursor.fetchone()
-
-            if empleado is None:
-                print(f"No se encontró el empleado con ID {id_empleado}")
+            if cursor.rowcount == 0:
+                conx.close()
                 return {}
-
-            sql_proyectos = """SELECT p.id_proyecto, p.nombre_proyecto, p.descripcion_proyecto, p.fecha_inicio
+            
+            sql_proyectos = """SELECT p.id_proyecto, p.nombre, p.descripcion, p.fecha_inicio
                             FROM proyectos p
-                            JOIN proyecto_asignado pa ON pa.id_proyecto = p.id_proyecto
+                            JOIN proyectos_asignados pa ON pa.id_proyecto = p.id_proyecto
                             WHERE pa.id_empleado = %s"""
-            try:
-                cursor.execute(sql_proyectos, (id_empleado,))
-            except Exception as e:
-                print(e)
-
+            
+            cursor.execute(sql_proyectos, (id_empleado,))
             proyectos = cursor.fetchall()
-            if proyectos is None:
-                print(f"No se encontraron proyectos asignados al empleado con ID {id_empleado}")
-                return {}
+            if cursor.rowcount == 0:
+                proyectos = []
 
             sql_registros = """ SELECT id_proyecto, fecha, horas_trabajadas
-                                FROM registro_tiempo
+                                FROM registros_tiempo
                                 WHERE id_empleado = %s
                                 ORDER BY fecha"""
                 
-            try:
-                cursor.execute(sql_registros, (id_empleado,))
-            except Exception as e:
-                print(e)
-
+            cursor.execute(sql_registros, (id_empleado,)) 
             registros = cursor.fetchall()
+            if cursor.rowcount == 0:
+                registros = []
             conx.close()
-
-            if registros is None:
-                print(f"No se encontraron registros para el empleado con ID {id_empleado}")
-                return {}
 
             registro_informe = {
                 'empleado' : empleado,
@@ -632,13 +584,10 @@ class DepartamentoDAO:
 
     def agregar_departamento(self, departamento) -> bool:
         try:
-            sql = "INSERT INTO departamentos (id_departamento, nombre_departamento, gerente) VALUES (%s, %s, %s)"
+            sql = "INSERT INTO departamentos (id_departamento, nombre, gerente_asociado) VALUES (%s, %s, %s)"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (departamento.Id_Departamento, departamento.Nombre_Dept, departamento.Gerente_Asociado))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (departamento.Id_Departamento, departamento.Nombre_Dept, departamento.Gerente_Asociado))
             conx.commit()
             conx.close()
             return True
@@ -649,21 +598,22 @@ class DepartamentoDAO:
         
     def listar_departamentos(self) -> list:
         try:
-            sql = "SELECT id_departamento, nombre_departamento, gerente FROM departamentos"
+            sql = "SELECT id_departamento, nombre, gerente_asociado FROM departamentos"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql)
-            except Exception as e:
-                print(e)
+            cursor.execute(sql)
             departamentos = cursor.fetchall()
+            if cursor.rowcount == 0:
+                conx.close()
+                return list()
             lista_departamentos = list()
             for per in departamentos:
                 try:
                     departamento = DepartamentoDTO(per[0], per[1], per[2])
                     lista_departamentos.append(departamento)
                 except Exception as e:
-                    print(e)
+                    # Se omite solo el departamento inválido; los demás se siguen listando
+                    print(f"Departamento {per[0]} omitido: {e}")
             conx.close()
             return lista_departamentos
         except Exception as e:
@@ -672,13 +622,10 @@ class DepartamentoDAO:
     
     def actualizar_departamento(self, departamento) -> bool:
         try:
-            sql = "UPDATE departamentos SET nombre_departamento = COALESCE(%s, nombre_departamento), gerente = COALESCE(%s, gerente) WHERE id_departamento = %s"
+            sql = "UPDATE departamentos SET nombre = COALESCE(%s, nombre), gerente_asociado = COALESCE(%s, gerente_asociado) WHERE id_departamento = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (departamento.Nombre_Dept, departamento.Gerente_Asociado, departamento.Id_Departamento))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (departamento.Nombre_Dept, departamento.Gerente_Asociado, departamento.Id_Departamento))
             conx.commit()
             conx.close()
             return True
@@ -692,10 +639,10 @@ class DepartamentoDAO:
             sql = "DELETE FROM departamentos WHERE id_departamento = %s"
             conx = Conectar()
             cursor = conx.cursor()
-            try:
-                cursor.execute(sql, (id_departamento,))
-            except Exception as e:
-                print(e)
+            cursor.execute(sql, (id_departamento,))
+            if cursor.rowcount == 0:
+                conx.close()
+                return False
             conx.commit()
             conx.close()
             return True

@@ -24,7 +24,7 @@ def inicio_sesion() -> dict:
     nom_user = input_nom_user
     pass_user = hasheador(input_pass_user)
 
-    sql = "SELECT nombre_user, contrasena_user, tipo_usuario FROM Usuario WHERE nombre_user = %s"
+    sql = "SELECT nombre_user, contrasena_user, tipo_usuario FROM usuarios WHERE nombre_user = %s"
     try:
         conx = Conectar()
         cursor = conx.cursor(dictionary=True)
@@ -47,7 +47,7 @@ def inicio_sesion() -> dict:
         return {}
 
 
-    if nom_user == resultado["nombre_usuario"] and pass_user == resultado["contrasena_usuario"]:
+    if nom_user == resultado["nombre_user"] and pass_user == resultado["contrasena_user"]:
         print("Inicio de sesión exitoso")
         return resultado
     

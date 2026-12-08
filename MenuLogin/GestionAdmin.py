@@ -79,7 +79,7 @@ def gestion_admin():
 
             try:
                 empleado = EmpleadoDTO(
-                    int(input("Ingrese el ID del empleado: ")),
+                    None,   # el ID lo genera la base de datos
                     input("Ingrese el nombre del empleado: "),
                     input("Ingrese la dirección del empleado: "),
                     input("Ingrese el número de teléfono del empleado (+56912345678): "),
@@ -93,7 +93,7 @@ def gestion_admin():
                 return
 
             if empleado_dao.insertar_empleado(empleado):
-                print("Empleado agregado exitosamente.")
+                print(f"Empleado agregado exitosamente con ID {empleado.Id_Empleado}.")
                 otra_accion("empleados")
             else:
                 print("Error al agregar el empleado. Por favor, intente nuevamente.")
@@ -127,7 +127,7 @@ def gestion_admin():
                 if telefono == "":
                     telefono = empleado["numero_telefono"]
                 if correo == "":
-                    correo = empleado["correo"]
+                    correo = empleado["correo_electronico"]
                 if fecha_inicio == "":
                     fecha_inicio = empleado["fecha_inicio"]
                 if salario is None:
@@ -208,7 +208,7 @@ def gestion_admin():
 
             try:
                 proyecto = ProyectoDTO(
-                    int(input("Ingrese el ID del proyecto: ")),
+                    None,   # el ID lo genera la base de datos
                     input("Ingrese el nombre del proyecto: "),
                     input("Ingrese la descripción del proyecto: "),
                     input("Ingrese la fecha de inicio del proyecto (YYYY-MM-DD): "))
@@ -219,7 +219,7 @@ def gestion_admin():
                 return
 
             if proyecto_dao.insertar_proyecto(proyecto):
-                print("Proyecto agregado exitosamente.")
+                print(f"Proyecto agregado exitosamente con ID {proyecto.Id_Proyecto}.")
                 otra_accion("proyectos")
             else:
                 print("Ocurrió un error al agregar el proyecto. Por favor, intente nuevamente.")
@@ -281,7 +281,7 @@ def gestion_admin():
                 otra_accion("proyectos")
             else:
                 print("Ocurrió un error al eliminar el proyecto. Por favor, intente nuevamente.")
-                gestion_admin()
+                otra_accion("proyectos")
 
         elif opcion_proy == "5":
 
@@ -413,11 +413,15 @@ def gestion_admin():
 
             nombre_user = input("Ingrese el nombre de usuario: ")
             contrasena_user = input("Ingrese la contraseña: ")
+            if len(contrasena_user) < 8:
+                print("La contraseña debe tener al menos 8 caracteres.")
+                otra_accion("usuarios")
+                return
             tipo_usuario = input("Ingrese el tipo de usuario (Administrador/Empleado): ")
 
             try:
                 usuario = UsuarioDTO(id_empleado, empleado["nombre"], empleado["direccion"], empleado["numero_telefono"],
-                                     empleado["correo"], empleado["fecha_inicio"], empleado["salario"], empleado["id_departamento"],
+                                     empleado["correo_electronico"], empleado["fecha_inicio"], empleado["salario"], empleado["id_departamento"],
                                      nombre_user, hashear(contrasena_user), tipo_usuario)
             except Exception as e:
                 print(e)
@@ -434,6 +438,10 @@ def gestion_admin():
 
             nombre_user = input("Ingrese el nombre de usuario: ")
             nueva_contrasena = input("Ingrese la nueva contraseña: ")
+            if len(nueva_contrasena) < 8:
+                print("La contraseña debe tener al menos 8 caracteres.")
+                otra_accion("usuarios")
+                return
 
             if usuario_dao.cambiar_contrasena(nombre_user, hashear(nueva_contrasena)):
                 print("Contraseña actualizada exitosamente.")
@@ -487,8 +495,8 @@ def gestion_admin():
             admins = admin_dao.listar_admins()
 
             if admins:
-                for admin in admins:
-                    print(f"  {admin}")
+                for id_empleado, nombre, nombre_user in admins:
+                    print(f"  ID empleado: {id_empleado} | {nombre} | Usuario: {nombre_user}")
             else:
                 print("No hay administradores registrados.")
             otra_accion("administradores")
@@ -507,7 +515,7 @@ def gestion_admin():
             elif admin_dao.asignar_admin(id_empleado):
                 print("Administrador asignado exitosamente.")
             else:
-                print("Ocurrió un error al asignar el administrador.")
+                print("No se pudo asignar: el empleado debe tener un usuario (Gestionar Usuarios > Asignar usuario).")
             otra_accion("administradores")
 
         elif opcion_adm == "3":
@@ -522,7 +530,7 @@ def gestion_admin():
             if admin_dao.eliminar_admin(id_empleado):
                 print("Administrador eliminado exitosamente.")
             else:
-                print("Ocurrió un error al eliminar el administrador.")
+                print("No se pudo eliminar: ese empleado no es administrador.")
             otra_accion("administradores")
 
         elif opcion_adm == "4":
@@ -550,7 +558,7 @@ def gestion_admin():
 
             if departamentos:
                 for dep in departamentos:
-                    print(f"ID: {dep.Id_Departamento} | {dep.Nombre_Dept} | Gerente (ID empleado): {dep.Gerente_Asociado}")
+                    print(f"ID: {dep.Id_Departamento} | {dep.Nombre_Dept} | Gerente (ID empleado): {dep.Gerente_Asociado if dep.Gerente_Asociado else '(sin gerente)'}")
             else:
                 print("No hay departamentos registrados.")
             otra_accion("departamentos")
@@ -561,7 +569,7 @@ def gestion_admin():
                 departamento = DepartamentoDTO(
                     int(input("Ingrese el ID del departamento: ")),
                     input("Ingrese el nombre del departamento: "),
-                    int(input("Ingrese el ID del gerente del departamento: ")))
+                    leer_entero("Ingrese el ID del gerente del departamento (Enter si aún no tiene): ", permitir_vacio=True))
             except Exception as e:
                 print(e)
                 otra_accion("departamentos")
@@ -681,8 +689,8 @@ def gestion_admin():
             registros = registro_dao.listar_registros_por_empleado(id_empleado)
 
             if registros:
-                for registro in registros:
-                    print(f"  {registro}")
+                for id_empleado, id_proyecto, fecha_reg, horas, descripcion in registros:
+                    print(f"  Empleado: {id_empleado} | Proyecto: {id_proyecto} | Fecha: {fecha_reg} | Horas: {horas} | {descripcion}")
             else:
                 print("No hay registros para ese empleado.")
             otra_accion("registros de tiempo")
@@ -698,8 +706,8 @@ def gestion_admin():
             registros = registro_dao.listar_registros_por_proyecto(id_proyecto)
 
             if registros:
-                for registro in registros:
-                    print(f"  {registro}")
+                for id_empleado, id_proyecto, fecha_reg, horas, descripcion in registros:
+                    print(f"  Empleado: {id_empleado} | Proyecto: {id_proyecto} | Fecha: {fecha_reg} | Horas: {horas} | {descripcion}")
             else:
                 print("No hay registros para ese proyecto.")
             otra_accion("registros de tiempo")
@@ -718,8 +726,8 @@ def gestion_admin():
             registros = registro_dao.listar_registros_por_fecha(fecha)
 
             if registros:
-                for id_empleado, id_proyecto, fecha_reg, horas in registros:
-                    print(f"  Empleado: {id_empleado} | Proyecto: {id_proyecto} | Fecha: {fecha_reg} | Horas: {horas}")
+                for id_empleado, id_proyecto, fecha_reg, horas, descripcion in registros:
+                    print(f"  Empleado: {id_empleado} | Proyecto: {id_proyecto} | Fecha: {fecha_reg} | Horas: {horas} | {descripcion}")
             else:
                 print("No hay registros para esa fecha.")
             otra_accion("registros de tiempo")
